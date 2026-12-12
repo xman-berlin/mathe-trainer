@@ -41,6 +41,14 @@ export const PRACTICE_EXERCISE_CATALOG: readonly PracticeExerciseTile[] = [
     statsKeys: ['number-sequences'],
   },
   {
+    id: 'math-wechselgeld',
+    category: 'math',
+    title: 'Wechselgeld',
+    route: '/mathe/wechselgeld',
+    defaultDailyGoal: 5,
+    statsKeys: ['wechselgeld'],
+  },
+  {
     id: 'clock-uebung',
     category: 'clock',
     title: 'Übung',

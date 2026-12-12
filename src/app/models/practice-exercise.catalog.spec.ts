@@ -16,6 +16,7 @@ describe('practice-exercise.catalog', () => {
     expect(defaults['math-uebung']).toBe(15);
     expect(defaults['math-sachaufgaben']).toBe(5);
     expect(defaults['math-zahlenreihen']).toBe(5);
+    expect(defaults['math-wechselgeld']).toBe(5);
     expect(defaults['clock-uebung']).toBe(10);
     expect(defaults['clock-zeiger']).toBe(5);
     expect(defaults['clock-zeitspannen']).toBe(5);
@@ -43,6 +44,7 @@ describe('practice-exercise.catalog', () => {
       'math-uebung': 0,
       'math-sachaufgaben': 0,
       'math-zahlenreihen': 5,
+      'math-wechselgeld': 0,
     };
     expect(
       allTileGoalsReached({ 'number-sequences': { correct: 5 } }, goals, 'math')
@@ -50,7 +52,12 @@ describe('practice-exercise.catalog', () => {
     expect(
       allTileGoalsReached(
         {},
-        { 'math-uebung': 0, 'math-sachaufgaben': 0, 'math-zahlenreihen': 0 },
+        {
+          'math-uebung': 0,
+          'math-sachaufgaben': 0,
+          'math-zahlenreihen': 0,
+          'math-wechselgeld': 0,
+        },
         'math'
       )
     ).toBeFalse();
@@ -64,7 +71,7 @@ describe('practice-exercise.catalog', () => {
 
   it('should sum goals and correct counts per category', () => {
     const goals = catalogDefaults();
-    expect(sumGoalsForCategory(goals, 'math')).toBe(25);
+    expect(sumGoalsForCategory(goals, 'math')).toBe(30);
     expect(tilesForCategory('deutsch').length).toBe(4);
 
     const byType = {
@@ -83,6 +90,7 @@ describe('practice-exercise.catalog', () => {
       addition: { correct: 20 },
       'word-problems': { correct: 0 },
       'number-sequences': { correct: 0 },
+      wechselgeld: { correct: 0 },
     };
     expect(cappedCorrectCountForCategory(byType, goals, 'math')).toBe(15);
     expect(allTileGoalsReached(byType, goals, 'math')).toBeFalse();
@@ -91,8 +99,9 @@ describe('practice-exercise.catalog', () => {
       addition: { correct: 15 },
       'word-problems': { correct: 5 },
       'number-sequences': { correct: 5 },
+      wechselgeld: { correct: 5 },
     };
-    expect(cappedCorrectCountForCategory(done, goals, 'math')).toBe(25);
+    expect(cappedCorrectCountForCategory(done, goals, 'math')).toBe(30);
     expect(allTileGoalsReached(done, goals, 'math')).toBeTrue();
   });
 });

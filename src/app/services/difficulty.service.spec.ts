@@ -184,6 +184,13 @@ describe('DifficultyService', () => {
     expect(MAX_LEVELS.wordProblems).toBe(5);
   });
 
+  it('should default wechselgeld to level 2 with max 5', () => {
+    expect(service.getLevel('wechselgeld')).toBe(DEFAULT_LEVELS.wechselgeld);
+    expect(service.getMaxLevel('wechselgeld')).toBe(MAX_LEVELS.wechselgeld);
+    expect(DEFAULT_LEVELS.wechselgeld).toBe(2);
+    expect(MAX_LEVELS.wechselgeld).toBe(5);
+  });
+
   // ─── clearUser ────────────────────────────────────────────────────────────
 
   it('should clamp stored addition level 6 down to max 5 on load', async () => {

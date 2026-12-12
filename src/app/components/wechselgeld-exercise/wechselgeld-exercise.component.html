@@ -1,0 +1,83 @@
+<div class="ex-shell">
+  <div class="ex-shell-container">
+    <a routerLink="/mathe" class="back-btn">← Zurück</a>
+
+    <div class="exercise-content">
+      <h1 class="page-title">Wechselgeld berechnen</h1>
+
+      <div class="task-card" role="group" aria-label="Wechselgeld-Aufgabe">
+        <div class="story-icon" aria-hidden="true">{{ storyIcon() }}</div>
+        <div class="story-text">{{ storyText() }}</div>
+      </div>
+
+      <app-exercise-status-card
+        [streak]="streak"
+        [bestStreak]="bestStreak"
+        [correctCount]="correctCount"
+        [incorrectCount]="incorrectCount"
+        [difficulty]="statusDifficulty"
+      />
+
+      <div class="answer-section">
+        <div class="input-section">
+          <input
+            readonly
+            [value]="userAnswer()"
+            placeholder="?"
+            class="answer-input"
+            aria-label="Wechselgeld in Euro"
+          />
+        </div>
+
+        <app-keypad
+          [value]="userAnswer"
+          [mode]="'numeric'"
+          [disabled]="keypadDisabled"
+          (valueChange)="userAnswer.set($event)"
+          (keypadSubmit)="submitAnswer()"
+        />
+
+        <div class="feedback-area">
+          @if (feedback() === 'correct') {
+            <div class="feedback-correct">✓ Richtig!</div>
+          }
+          @if (feedback() === 'incorrect' && showCorrectAnswer()) {
+            <div class="feedback-incorrect">
+              ✗ Die richtige Antwort ist: {{ correctAnswer() }}€
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (showMilestone()) {
+        <div class="milestone-popup ex-shell-full">
+          <div class="milestone-content">
+            <div class="milestone-icon">🎉</div>
+            <div class="milestone-text">{{ milestoneValue() }} in Folge!</div>
+          </div>
+          @for (piece of confettiPieces; track piece) {
+            <div class="confetti" [style.left.%]="confettiX[piece]"></div>
+          }
+        </div>
+      }
+
+      @if (levelUpInfo(); as info) {
+        <div
+          class="level-change-popup ex-shell-full"
+          [class.level-up]="info.direction === 'up'"
+          [class.level-down]="info.direction === 'down'"
+        >
+          @if (info.direction === 'up') {
+            <div class="level-change-text">
+              {{ info.fromEmoji }} → {{ info.emoji }} {{ info.name }}!
+            </div>
+          } @else {
+            <div class="level-change-text">
+              {{ info.fromEmoji }} → {{ info.emoji }} {{ info.name }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

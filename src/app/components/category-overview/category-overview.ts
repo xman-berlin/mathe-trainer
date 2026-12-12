@@ -36,6 +36,7 @@ export class CategoryOverviewComponent {
     'division',
     'word-problems',
     'number-sequences',
+    'wechselgeld',
   ];
   private clockTypes = [
     'clock-full',

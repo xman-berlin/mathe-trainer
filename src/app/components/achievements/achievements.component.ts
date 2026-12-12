@@ -12,7 +12,8 @@ type ExerciseType =
   | 'multiplication'
   | 'division'
   | 'word-problems'
-  | 'number-sequences';
+  | 'number-sequences'
+  | 'wechselgeld';
 type ClockExerciseType = 'clock-full' | 'clock-half' | 'clock-quarter' | 'clock-fiveMin' | 'clock-setClock-full' | 'clock-setClock-half' | 'clock-setClock-quarter' | 'clock-setClock-fiveMin' | 'clock-setClock-fiveMinAfter' | 'clock-setClock-fiveMinBefore' | 'clock-setClock-fiveMinHalf' | 'clock-zeitspanne' | 'clock-verspaetung';
 type MedalLevel = 'none' | 'bronze' | 'silver' | 'gold';
 
@@ -47,6 +48,7 @@ export class AchievementsComponent implements OnInit {
     { key: 'division', label: 'Division', icon: '÷' },
     { key: 'word-problems', label: 'Sachaufgaben', icon: '📝' },
     { key: 'number-sequences', label: 'Zahlenreihen', icon: '🔢' },
+    { key: 'wechselgeld', label: 'Wechselgeld', icon: '🎲' },
   ];
 
   clockExerciseTypes: { key: ClockExerciseType; label: string; icon: string }[] = [

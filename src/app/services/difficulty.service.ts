@@ -26,6 +26,7 @@ export const MAX_LEVELS: Record<DifficultyOperationType, number> = {
   division: 6,
   numberSequences: 5,
   wordProblems: 5,
+  wechselgeld: 5,
 };
 
 export const DEFAULT_LEVELS: Record<DifficultyOperationType, number> = {
@@ -35,6 +36,7 @@ export const DEFAULT_LEVELS: Record<DifficultyOperationType, number> = {
   division: 2,
   numberSequences: 2,
   wordProblems: 2,
+  wechselgeld: 2,
 };
 
 // Level up after this many correct answers in a row
