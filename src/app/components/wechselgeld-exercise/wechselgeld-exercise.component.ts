@@ -140,6 +140,17 @@ export class WechselgeldExerciseComponent implements OnInit, OnDestroy {
   correctAnswer = computed(() => this.currentProblem()?.change ?? 0);
   keypadDisabled = computed(() => this.feedback() !== 'idle');
 
+  kindLabel = computed(() => {
+    switch (this.currentProblem()?.kind) {
+      case 'station':
+        return 'Bahnhof';
+      case 'utility':
+        return 'Werk';
+      default:
+        return 'Straße';
+    }
+  });
+
   correctCount = computed(() => this.stats.statsByType()[STATS_KEY]?.correct ?? 0);
   incorrectCount = computed(() => this.stats.statsByType()[STATS_KEY]?.incorrect ?? 0);
 

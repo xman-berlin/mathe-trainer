@@ -7,13 +7,16 @@ describe('PendingWechselgeldService', () => {
   let service: PendingWechselgeldService;
 
   const sample: WechselgeldProblem = {
-    propertyName: 'Opernplatz',
-    icon: '🎶',
+    propertyName: 'Neuer Platz',
+    icon: '⛲',
     kind: 'street',
+    colorGroup: 'red',
+    city: 'Klagenfurt',
     price: 220,
     payment: 500,
     change: 280,
-    storyText: 'Die Straße „Opernplatz“ kostet 220€. Du gibst 500€. Wie viel Wechselgeld bekommst du?',
+    storyText:
+      'Die Straße „Neuer Platz“ (Klagenfurt) kostet 220€. Du gibst 500€. Wie viel Wechselgeld bekommst du?',
     playerLevel: 3,
   };
 
@@ -41,11 +44,9 @@ describe('PendingWechselgeldService', () => {
     expect(service.load()).toBeNull();
   });
 
-  it('should reject incomplete payloads', () => {
-    localStorage.setItem(
-      'schlaufuchs-pending-wechselgeld',
-      JSON.stringify({ propertyName: 'X', price: 10 })
-    );
+  it('should reject legacy payloads without colorGroup', () => {
+    const { colorGroup: _color, city: _city, ...legacy } = sample;
+    localStorage.setItem('schlaufuchs-pending-wechselgeld', JSON.stringify(legacy));
     expect(service.load()).toBeNull();
   });
 });

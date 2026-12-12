@@ -6,8 +6,40 @@
       <h1 class="page-title">Wechselgeld berechnen</h1>
 
       <div class="task-card" role="group" aria-label="Wechselgeld-Aufgabe">
-        <div class="story-icon" aria-hidden="true">{{ storyIcon() }}</div>
-        <div class="story-text">{{ storyText() }}</div>
+        @if (currentProblem(); as problem) {
+          <div class="card-row">
+            <article
+              class="deed-card"
+              [attr.data-color]="problem.colorGroup"
+              aria-label="Besitztumskarte"
+            >
+              <header class="deed-header">
+                <span class="deed-city">{{ problem.city }}</span>
+                <span class="deed-kind">{{ kindLabel() }}</span>
+              </header>
+              <div class="deed-body">
+                <div class="deed-icon" aria-hidden="true">{{ problem.icon }}</div>
+                <h2 class="deed-name">{{ problem.propertyName }}</h2>
+                <p class="deed-price">
+                  Kaufpreis
+                  <strong>{{ problem.price }}€</strong>
+                </p>
+              </div>
+            </article>
+
+            <div class="card-arrow" aria-hidden="true">→</div>
+
+            <article class="bill-card" aria-label="Zahlung">
+              <header class="bill-header">Du zahlst</header>
+              <div class="bill-body">
+                <div class="bill-amount">{{ problem.payment }}€</div>
+                <p class="bill-hint">Scheine</p>
+              </div>
+            </article>
+          </div>
+
+          <p class="story-text">Wie viel Wechselgeld bekommst du?</p>
+        }
       </div>
 
       <app-exercise-status-card

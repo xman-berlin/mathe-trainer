@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
-import type { WechselgeldProblem } from './wechselgeld-generator.service';
+import {
+  isWechselgeldColorGroup,
+  type WechselgeldProblem,
+} from './wechselgeld-generator.service';
 
 const STORAGE_KEY = 'schlaufuchs-pending-wechselgeld';
 
@@ -48,6 +51,8 @@ export class PendingWechselgeldService {
     if (typeof data.propertyName !== 'string' || data.propertyName.length === 0) return false;
     if (typeof data.icon !== 'string' || data.icon.length === 0) return false;
     if (data.kind !== 'street' && data.kind !== 'station' && data.kind !== 'utility') return false;
+    if (!isWechselgeldColorGroup(data.colorGroup)) return false;
+    if (typeof data.city !== 'string' || data.city.length === 0) return false;
     if (!Number.isInteger(data.price) || (data.price as number) < 1) return false;
     if (!Number.isInteger(data.payment) || (data.payment as number) < 1) return false;
     if (!Number.isInteger(data.change) || (data.change as number) < 0) return false;
