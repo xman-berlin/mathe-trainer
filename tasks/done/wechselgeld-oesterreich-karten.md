@@ -13,3 +13,15 @@ und zeigt pro Aufgabe eine **Besitztumskarte** (Farbgruppe) plus eine **Zahlungs
 - [x] Browser-Test
 - [x] Lint / Build / Test / E2E
 - [x] Commit / Push / PR
+
+---
+
+## Review
+
+Shipped in PR #66 (merged 2026-12-12).
+
+- Austrian Monopoly board streets/stations/utilities with city labels and color groups
+- UI: title-deed card + payment bill card per task
+- Pending payload now requires `colorGroup` + `city` (legacy clears)
+
+Deviations: none material.
