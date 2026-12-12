@@ -69,3 +69,15 @@ Preise orientieren sich an klassischen Monopoly-Straßen-/Bahnhofspreisen (60, 8
 - `src/app/components/achievements/achievements.component.ts` (+ Spec)
 - `e2e/navigation.spec.ts`
 - `tasks/todo.md`
+
+---
+
+## Review
+
+Shipped in PR #64 (merged 2026-12-12).
+
+- Mathe tile `/mathe/wechselgeld`: Monopoly-style change-making (price vs. payment → Wechselgeld)
+- Own stats key `wechselgeld`, difficulty `wechselgeld` (Maus–Löwe, default Fuchs), daily goal tile `math-wechselgeld` (default 5), medals, coins/daily bonus via `recordResult`
+- Pending resume, unit + e2e coverage; CI fix updated `tagesziele.spec.ts` for Mathe roll-up 30
+
+Deviations: Collector badges (Bronze/Silber/Gold-Sammler) still omit Wechselgeld — same as Zahlenreihen. No new DB tables.
