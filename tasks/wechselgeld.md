@@ -47,7 +47,7 @@ Preise orientieren sich an klassischen Monopoly-Straßen-/Bahnhofspreisen (60, 8
 - [x] Unit-Tests
 - [x] E2E (navigation + Flow)
 - [x] Full suite: lint, build, test, e2e
-- [ ] Commit / Push / PR
+- [x] Commit / Push / PR
 
 ---
 
