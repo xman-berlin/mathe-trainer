@@ -9,14 +9,16 @@ async function enterAnswerViaKeypad(page: Page, answer: number): Promise<void> {
 }
 
 const SEEDED_PROBLEM = {
-  propertyName: 'Opernplatz',
-  icon: '🎶',
+  propertyName: 'Neuer Platz',
+  icon: '⛲',
   kind: 'street',
+  colorGroup: 'red',
+  city: 'Klagenfurt',
   price: 220,
   payment: 500,
   change: 280,
   storyText:
-    'Die Straße „Opernplatz“ kostet 220€. Du gibst 500€. Wie viel Wechselgeld bekommst du?',
+    'Die Straße „Neuer Platz“ (Klagenfurt) kostet 220€. Du gibst 500€. Wie viel Wechselgeld bekommst du?',
   playerLevel: 3,
 };
 
@@ -25,17 +27,19 @@ test.describe('Mathe Wechselgeld', () => {
     await bypassLogin(page);
   });
 
-  test('should show wechselgeld exercise with status card and keypad', async ({ page }) => {
+  test('should show wechselgeld exercise with deed cards and keypad', async ({ page }) => {
     await page.goto('/mathe/wechselgeld');
 
     await expect(page.getByRole('heading', { name: 'Wechselgeld berechnen' })).toBeVisible();
     await expect(page.locator('.task-card')).toBeVisible();
-    await expect(page.locator('.story-text')).toBeVisible();
+    await expect(page.locator('.deed-card')).toBeVisible();
+    await expect(page.locator('.bill-card')).toBeVisible();
+    await expect(page.locator('.story-text')).toContainText('Wechselgeld');
     await expect(page.locator('app-exercise-status-card')).toBeVisible();
     await expect(page.locator('.keypad')).toBeVisible();
   });
 
-  test('should resume a seeded problem and grade the change', async ({ page }) => {
+  test('should resume a seeded Austrian street and grade the change', async ({ page }) => {
     await page.goto('/mathe');
     await page.evaluate((problem) => {
       localStorage.setItem('schlaufuchs-pending-wechselgeld', JSON.stringify(problem));
@@ -43,7 +47,9 @@ test.describe('Mathe Wechselgeld', () => {
 
     await page.goto('/mathe/wechselgeld');
 
-    await expect(page.locator('.story-text')).toContainText('Opernplatz');
+    await expect(page.locator('.deed-name')).toContainText('Neuer Platz');
+    await expect(page.locator('.deed-city')).toContainText('Klagenfurt');
+    await expect(page.locator('.bill-amount')).toContainText('500€');
     await enterAnswerViaKeypad(page, 280);
 
     await expect(page.locator('.feedback-correct')).toBeVisible({ timeout: 2000 });

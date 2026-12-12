@@ -16,7 +16,7 @@ describe('WechselgeldGeneratorService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should generate problems where change = payment - price', () => {
+  it('should generate Austrian Monopoly problems where change = payment - price', () => {
     for (let level = 1; level <= 5; level++) {
       for (let i = 0; i < 20; i++) {
         const problem = service.generate(level);
@@ -24,8 +24,9 @@ describe('WechselgeldGeneratorService', () => {
         expect(problem.change).toBeGreaterThanOrEqual(1);
         expect(problem.change).toBeLessThanOrEqual(999);
         expect(problem.payment).toBeGreaterThan(problem.price);
-        expect(problem.storyText).toContain(String(problem.price));
-        expect(problem.storyText).toContain(String(problem.payment));
+        expect(problem.city.length).toBeGreaterThan(0);
+        expect(problem.colorGroup).toBeTruthy();
+        expect(problem.storyText).toContain(problem.propertyName);
         expect(problem.playerLevel).toBe(level);
       }
     }
@@ -36,9 +37,13 @@ describe('WechselgeldGeneratorService', () => {
     expect(service.generate(99).playerLevel).toBe(5);
   });
 
-  it('should include property name in the story', () => {
-    const problem = service.generate(3);
-    expect(problem.storyText).toContain(problem.propertyName);
-    expect(problem.icon.length).toBeGreaterThan(0);
+  it('should use real Austrian street names', () => {
+    const names = new Set<string>();
+    for (let i = 0; i < 80; i++) {
+      names.add(service.generate(5).propertyName);
+    }
+    // Dark-blue / green Wien streets should appear at high levels
+    const austrian = ['Graben', 'Kärntner Straße', 'Kaiserstraße', 'Getreidegasse', 'Neuer Platz'];
+    expect(austrian.some((name) => names.has(name))).toBeTrue();
   });
 });

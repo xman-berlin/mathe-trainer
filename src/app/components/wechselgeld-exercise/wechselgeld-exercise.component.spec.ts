@@ -16,14 +16,16 @@ describe('WechselgeldExerciseComponent', () => {
   let updateBestStreak: jasmine.Spy;
 
   const seeded = {
-    propertyName: 'Opernplatz',
-    icon: '🎶',
+    propertyName: 'Neuer Platz',
+    icon: '⛲',
     kind: 'street' as const,
+    colorGroup: 'red' as const,
+    city: 'Klagenfurt',
     price: 220,
     payment: 500,
     change: 280,
     storyText:
-      'Die Straße „Opernplatz“ kostet 220€. Du gibst 500€. Wie viel Wechselgeld bekommst du?',
+      'Die Straße „Neuer Platz“ (Klagenfurt) kostet 220€. Du gibst 500€. Wie viel Wechselgeld bekommst du?',
     playerLevel: 3,
   };
 
@@ -66,9 +68,11 @@ describe('WechselgeldExerciseComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create and show a problem', () => {
+  it('should create and show a problem with deed and bill cards', () => {
     expect(component).toBeTruthy();
     expect(component.currentProblem()).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.deed-card')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.bill-card')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.story-text')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('app-exercise-status-card')).toBeTruthy();
   });
@@ -103,7 +107,7 @@ describe('WechselgeldExerciseComponent', () => {
     const restored = restoredFixture.componentInstance;
     restoredFixture.detectChanges();
 
-    expect(restored.currentProblem()?.propertyName).toBe('Opernplatz');
+    expect(restored.currentProblem()?.propertyName).toBe('Neuer Platz');
     expect(restored.correctAnswer()).toBe(280);
     expect(difficulty.getLevel('wechselgeld')).toBeGreaterThanOrEqual(3);
   });
