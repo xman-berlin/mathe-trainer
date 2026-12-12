@@ -59,6 +59,14 @@ export const routes: Routes = [
       ),
     canActivate: [authGuard],
   },
+  {
+    path: 'mathe/wechselgeld',
+    loadComponent: () =>
+      import('./components/wechselgeld-exercise/wechselgeld-exercise.component').then(
+        (m) => m.WechselgeldExerciseComponent
+      ),
+    canActivate: [authGuard],
+  },
   { path: 'mathe/erfolge', redirectTo: '/erfolge?tab=math', pathMatch: 'full' },
 
   // Uhrzeit routes

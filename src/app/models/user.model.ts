@@ -43,7 +43,8 @@ export type DifficultyOperationType =
   | 'multiplication'
   | 'division'
   | 'numberSequences'
-  | 'wordProblems';
+  | 'wordProblems'
+  | 'wechselgeld';
 
 export type DifficultyLevels = Partial<Record<DifficultyOperationType, DifficultyState>>;
 

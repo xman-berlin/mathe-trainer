@@ -58,6 +58,16 @@ test.describe('Navigation', () => {
       await expect(page.getByRole('heading', { name: 'Zahlenreihen ergänzen' })).toBeVisible();
       await expect(page.locator('.sequence-row')).toBeVisible();
     });
+
+    test('should navigate from mathe overview to wechselgeld', async ({ page }) => {
+      await page.getByRole('link', { name: 'Mathe' }).click();
+      await expect(page).toHaveURL(/\/mathe$/);
+
+      await page.getByRole('link', { name: 'Wechselgeld' }).click();
+      await expect(page).toHaveURL(/\/mathe\/wechselgeld$/);
+      await expect(page.getByRole('heading', { name: 'Wechselgeld berechnen' })).toBeVisible();
+      await expect(page.locator('.story-text')).toBeVisible();
+    });
   });
 
   test.describe('Uhrzeit', () => {

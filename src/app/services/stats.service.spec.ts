@@ -152,17 +152,17 @@ describe('StatsService', () => {
       for (let i = 0; i < 10; i++) {
         service.recordResult(true, 'addition');
       }
-      // 10 toward math-uebung (15) + 0 sach + 0 zahlenreihen → 10/25 = 40%
-      expect(service.goalProgressPercent()).toBe(40);
+      // 10 toward math-uebung (15) + 0 sach + 0 zahlenreihen + 0 wechselgeld → 10/30 ≈ 33%
+      expect(service.goalProgressPercent()).toBe(33);
     });
 
     it('should not let Übung overflow fill Sachaufgaben progress', () => {
       for (let i = 0; i < 30; i++) {
         service.recordResult(true, 'addition');
       }
-      // capped: 15/15 uebung + 0/5 sach + 0/5 zahlenreihen → 15/25 = 60%
+      // capped: 15/15 uebung + 0/5 sach + 0/5 zahlenreihen + 0/5 wechselgeld → 15/30 = 50%
       expect(service.categoryCorrectSum('math')).toBe(15);
-      expect(service.goalProgressPercent()).toBe(60);
+      expect(service.goalProgressPercent()).toBe(50);
       expect(service.isGoalReached()).toBeFalse();
     });
 
@@ -175,6 +175,9 @@ describe('StatsService', () => {
       }
       for (let i = 0; i < 5; i++) {
         service.recordResult(true, 'number-sequences');
+      }
+      for (let i = 0; i < 5; i++) {
+        service.recordResult(true, 'wechselgeld');
       }
       expect(service.isGoalReached()).toBeTrue();
     });
@@ -281,7 +284,7 @@ describe('StatsService', () => {
 
   describe('daily goals', () => {
     it('should use catalog defaults as category roll-up', () => {
-      expect(service.currentGoal()).toBe(25); // 15 + 5 + 5
+      expect(service.currentGoal()).toBe(30); // 15 + 5 + 5 + 5
       expect(service.currentClockGoal()).toBe(20); // 10 + 5 + 5
       expect(service.currentDeutschGoal()).toBe(25); // 10 + 5 + 5 + 5
       expect(service.currentEnglischGoal()).toBe(20);
@@ -292,13 +295,13 @@ describe('StatsService', () => {
       service.setExerciseGoal('math-sachaufgaben', 3);
       expect(service.goalFor('math-uebung')).toBe(12);
       expect(service.goalFor('math-sachaufgaben')).toBe(3);
-      expect(service.currentGoal()).toBe(20); // 12 + 3 + default 5 zahlenreihen
+      expect(service.currentGoal()).toBe(25); // 12 + 3 + default 5 zahlenreihen + 5 wechselgeld
     });
 
     it('should allow per-exercise goal of 0 to skip a tile', () => {
       service.setExerciseGoal('math-uebung', 0);
       expect(service.goalFor('math-uebung')).toBe(0);
-      expect(service.currentGoal()).toBe(10); // 0 + default 5 sachaufgaben + 5 zahlenreihen
+      expect(service.currentGoal()).toBe(15); // 0 + 5 sach + 5 zahlenreihen + 5 wechselgeld
     });
 
     it('should clamp per-exercise goal max to 100', () => {
@@ -313,7 +316,7 @@ describe('StatsService', () => {
 
     it('should clamp legacy math goal to at least one per tile', () => {
       service.setDailyGoal(0);
-      expect(service.currentGoal()).toBe(3); // uebung + sachaufgaben + zahlenreihen
+      expect(service.currentGoal()).toBe(4); // uebung + sachaufgaben + zahlenreihen + wechselgeld
     });
 
     it('should clamp legacy math goal max to 100', () => {
@@ -402,7 +405,7 @@ describe('StatsService', () => {
       service.clearUserData();
       expect(Object.keys(service.statsByType()).length).toBe(0);
       expect(service.mathCorrectCount()).toBe(0);
-      expect(service.currentGoal()).toBe(25);
+      expect(service.currentGoal()).toBe(30);
     });
 
     it('should reset mathNumberRange to 100', () => {

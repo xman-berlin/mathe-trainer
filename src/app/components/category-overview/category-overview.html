@@ -162,6 +162,25 @@
             }
           </p>
         </a>
+        <a
+          routerLink="/mathe/wechselgeld"
+          class="action-card wechselgeld-card"
+          [class.action-card--goal-done]="stats.isExerciseGoalReached('math-wechselgeld')"
+        >
+          <div class="card-icon">🎲</div>
+          <h3>Wechselgeld</h3>
+          <p>Kauf wie beim Monopoly — berechne dein Wechselgeld</p>
+          <p
+            class="tile-goal"
+            [class.tile-goal--done]="stats.isExerciseGoalReached('math-wechselgeld')"
+          >
+            Ziel: {{ stats.correctFor('math-wechselgeld') }} /
+            {{ stats.goalFor('math-wechselgeld') }}
+            @if (stats.isExerciseGoalReached('math-wechselgeld')) {
+              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+            }
+          </p>
+        </a>
       }
     </div>
   </section>
