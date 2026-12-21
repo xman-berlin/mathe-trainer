@@ -1,0 +1,141 @@
+<div class="ex-shell sachkunde-quiz-root">
+  <div class="ex-shell-container">
+    <a routerLink="/sachkunde" class="back-btn">← Zurück</a>
+
+    <div class="exercise-content">
+      <h1 class="page-title">{{ title() }}</h1>
+
+      <div class="ex-shell-full quiz-toolbar">
+        @if (mode() === 'districts') {
+          <div class="direction-toggle" role="group" aria-label="Fragerichtung">
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="districtDirection() === 'number-to-name'"
+              [attr.aria-pressed]="districtDirection() === 'number-to-name'"
+              (click)="setDistrictDirection('number-to-name')"
+            >
+              Nummer → Name
+            </button>
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="districtDirection() === 'name-to-number'"
+              [attr.aria-pressed]="districtDirection() === 'name-to-number'"
+              (click)="setDistrictDirection('name-to-number')"
+            >
+              Name → Nummer
+            </button>
+          </div>
+        } @else {
+          <div class="direction-toggle" role="group" aria-label="Fragerichtung">
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="stateDirection() === 'state-to-capital'"
+              [attr.aria-pressed]="stateDirection() === 'state-to-capital'"
+              (click)="setStateDirection('state-to-capital')"
+            >
+              Land → Hauptstadt
+            </button>
+            <button
+              type="button"
+              class="toggle-btn"
+              [class.active]="stateDirection() === 'capital-to-state'"
+              [attr.aria-pressed]="stateDirection() === 'capital-to-state'"
+              (click)="setStateDirection('capital-to-state')"
+            >
+              Hauptstadt → Land
+            </button>
+          </div>
+        }
+
+        <div class="round-size" role="group" aria-label="Aufgaben pro Runde">
+          <span class="round-size-label">Runde:</span>
+          @for (size of roundChoices; track size) {
+            <button
+              type="button"
+              class="toggle-btn size-btn"
+              [class.active]="roundSize() === size"
+              [attr.aria-pressed]="roundSize() === size"
+              (click)="setRoundSize(size)"
+            >
+              {{ size }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (roundComplete()) {
+        <div class="task-card round-summary" role="status">
+          <p class="round-summary-title">Runde geschafft!</p>
+          <p class="round-summary-score">
+            {{ correctInRound() }} von {{ roundSize() }} richtig
+          </p>
+          <button type="button" class="primary-round-btn" (click)="startRound()">Neue Runde</button>
+        </div>
+      } @else {
+        @if (question(); as q) {
+          <div class="task-card" role="group" aria-label="Aufgabe">
+            <p class="progress-label">{{ progressLabel() }}</p>
+            <p class="question-text">{{ q.prompt }}</p>
+          </div>
+        }
+      }
+
+      <app-exercise-status-card
+        [streak]="streak"
+        [bestStreak]="bestStreak"
+        [correctCount]="typeCorrectCount"
+        [incorrectCount]="typeIncorrectCount"
+        [difficulty]="noDifficulty"
+      />
+
+      @if (!roundComplete() && question(); as q) {
+        <div class="answer-section">
+          <div class="options-grid" role="group" aria-label="Antwortmöglichkeiten">
+            @for (opt of q.options; track opt; let i = $index) {
+              <button
+                type="button"
+                class="option-btn"
+                [class.selected]="selectedOption() === i"
+                [class.correct-highlight]="feedback() === 'incorrect' && i === q.correctIndex"
+                [class.incorrect-highlight]="
+                  feedback() === 'incorrect' && selectedOption() === i && i !== q.correctIndex
+                "
+                [disabled]="disabled()"
+                (click)="selectAnswer(i)"
+              >
+                {{ opt }}
+              </button>
+            }
+          </div>
+
+          <div
+            class="feedback-area"
+            [class.correct]="feedback() === 'correct'"
+            [class.incorrect]="feedback() === 'incorrect'"
+          >
+            @if (feedback() === 'correct') {
+              <div class="feedback-message correct-msg">✓ Richtig!</div>
+            }
+            @if (feedback() === 'incorrect') {
+              <div class="feedback-message incorrect-msg">
+                ✗ Falsch — richtig: <strong>{{ q.correctAnswer }}</strong>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (showMilestone()) {
+        <div class="confetti-container">
+          @for (i of confettiPieces; track i) {
+            <div class="confetti" [style.--delay]="i * 0.1 + 's'" [style.--x]="confettiX[i]"></div>
+          }
+        </div>
+        <div class="milestone-popup ex-shell-full">🎉 {{ milestoneValue() }}er Serie! 🎉</div>
+      }
+    </div>
+  </div>
+</div>

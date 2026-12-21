@@ -21,6 +21,8 @@ describe('practice-exercise.catalog', () => {
     expect(defaults['clock-zeiger']).toBe(5);
     expect(defaults['clock-zeitspannen']).toBe(5);
     expect(defaults['deutsch-rechtschreibung']).toBe(10);
+    expect(defaults['sachkunde-bezirke']).toBe(10);
+    expect(defaults['sachkunde-bundeslaender']).toBe(10);
     expect(defaults['deutsch-wochentage']).toBe(5);
     expect(defaults['deutsch-monate']).toBe(5);
     expect(defaults['deutsch-alphabet']).toBe(5);
@@ -72,16 +74,29 @@ describe('practice-exercise.catalog', () => {
   it('should sum goals and correct counts per category', () => {
     const goals = catalogDefaults();
     expect(sumGoalsForCategory(goals, 'math')).toBe(30);
-    expect(tilesForCategory('deutsch').length).toBe(4);
+    expect(sumGoalsForCategory(goals, 'deutsch')).toBe(10);
+    expect(sumGoalsForCategory(goals, 'sachkunde')).toBe(35);
+    expect(tilesForCategory('deutsch').length).toBe(1);
+    expect(tilesForCategory('sachkunde').length).toBe(5);
+    expect(tilesForCategory('sachkunde').map((t) => t.route)).toEqual([
+      '/sachkunde/wiener-bezirke',
+      '/sachkunde/bundeslaender',
+      '/sachkunde/wochentage',
+      '/sachkunde/monate',
+      '/sachkunde/alphabet',
+    ]);
 
     const byType = {
       addition: { correct: 3 },
       'word-problems': { correct: 2 },
       'deutsch-hangman': { correct: 9 },
       'deutsch-rechtschreibung': { correct: 4 },
+      'deutsch-wochentage': { correct: 2 },
+      'sachkunde-bezirke-name': { correct: 3 },
     };
     expect(correctCountForCategory(byType, 'math')).toBe(5);
     expect(correctCountForCategory(byType, 'deutsch')).toBe(4);
+    expect(correctCountForCategory(byType, 'sachkunde')).toBe(5);
   });
 
   it('should cap overflow and require all tiles for category goal', () => {

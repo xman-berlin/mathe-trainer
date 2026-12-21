@@ -151,30 +151,58 @@ test.describe('Navigation', () => {
       await expect(page.getByRole('heading', { name: 'Wortlisten' })).toBeVisible();
     });
 
-    test('should navigate from deutsch overview to wochentage', async ({ page }) => {
+    test('should not list sequence exercises on deutsch overview', async ({ page }) => {
       await deutschHomeCard(page).click();
       await expect(page).toHaveURL(/\/deutsch$/);
+      await expect(page.getByRole('link', { name: 'Wochentage' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Monate' })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Alphabet' })).toHaveCount(0);
+    });
+  });
 
+  test.describe('Sachkunde', () => {
+    const sachkundeHomeCard = (page: Page) => page.locator('a.category-card.sachkunde-card');
+
+    test('should navigate from home to sachkunde overview', async ({ page }) => {
+      await sachkundeHomeCard(page).click();
+      await expect(page).toHaveURL(/\/sachkunde$/);
+      await expect(page.getByRole('heading', { name: 'Sachkunde' })).toBeVisible();
+    });
+
+    test('should navigate from sachkunde overview to wiener bezirke', async ({ page }) => {
+      await sachkundeHomeCard(page).click();
+      await page.getByRole('link', { name: 'Wiener Bezirke' }).click();
+      await expect(page).toHaveURL(/\/sachkunde\/wiener-bezirke$/);
+      await expect(page.getByRole('heading', { name: 'Wiener Gemeindebezirke' })).toBeVisible();
+      await expect(page.locator('.option-btn')).toHaveCount(5);
+    });
+
+    test('should navigate from sachkunde overview to bundeslaender', async ({ page }) => {
+      await sachkundeHomeCard(page).click();
+      await page.getByRole('link', { name: 'Bundesländer' }).click();
+      await expect(page).toHaveURL(/\/sachkunde\/bundeslaender$/);
+      await expect(page.getByRole('heading', { name: 'Bundesländer' })).toBeVisible();
+      await expect(page.locator('.option-btn')).toHaveCount(5);
+    });
+
+    test('should navigate from sachkunde overview to wochentage', async ({ page }) => {
+      await sachkundeHomeCard(page).click();
       await page.getByRole('link', { name: 'Wochentage' }).click();
-      await expect(page).toHaveURL(/\/deutsch\/wochentage$/);
+      await expect(page).toHaveURL(/\/sachkunde\/wochentage$/);
       await expect(page.getByText('📅 Wochentage')).toBeVisible();
     });
 
-    test('should navigate from deutsch overview to monate', async ({ page }) => {
-      await deutschHomeCard(page).click();
-      await expect(page).toHaveURL(/\/deutsch$/);
-
+    test('should navigate from sachkunde overview to monate', async ({ page }) => {
+      await sachkundeHomeCard(page).click();
       await page.getByRole('link', { name: 'Monate' }).click();
-      await expect(page).toHaveURL(/\/deutsch\/monate$/);
+      await expect(page).toHaveURL(/\/sachkunde\/monate$/);
       await expect(page.getByText('🗓️ Monate')).toBeVisible();
     });
 
-    test('should navigate from deutsch overview to alphabet', async ({ page }) => {
-      await deutschHomeCard(page).click();
-      await expect(page).toHaveURL(/\/deutsch$/);
-
+    test('should navigate from sachkunde overview to alphabet', async ({ page }) => {
+      await sachkundeHomeCard(page).click();
       await page.getByRole('link', { name: 'Alphabet' }).click();
-      await expect(page).toHaveURL(/\/deutsch\/alphabet$/);
+      await expect(page).toHaveURL(/\/sachkunde\/alphabet$/);
       await expect(page.getByText('🔤 Alphabet')).toBeVisible();
     });
   });

@@ -42,4 +42,11 @@ export class CategoryHomeComponent {
   readonly englischGoalTotal = computed(() => this.stats.categoryGoalSum('englisch'));
   readonly englischGoalProgressPercent = computed(() => this.stats.englischGoalProgressPercent());
   readonly isEnglischGoalReached = computed(() => this.stats.isEnglischGoalReached());
+
+  readonly sachkundeCorrectCount = computed(() => this.stats.sachkundeCorrectCount());
+  readonly sachkundeIncorrectCount = computed(() => this.stats.sachkundeIncorrectCount());
+  readonly sachkundeGoalProgressCorrect = computed(() => this.stats.categoryCorrectSum('sachkunde'));
+  readonly sachkundeGoalTotal = computed(() => this.stats.categoryGoalSum('sachkunde'));
+  readonly sachkundeGoalProgressPercent = computed(() => this.stats.sachkundeGoalProgressPercent());
+  readonly isSachkundeGoalReached = computed(() => this.stats.isSachkundeGoalReached());
 }

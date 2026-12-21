@@ -134,6 +134,14 @@
   background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, white 100%);
 }
 
+.sachkunde-card {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, white 100%);
+}
+
+.sachkunde-card:hover {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, white 100%);
+}
+
 .card-icon {
   font-size: 2.5rem;
   margin-bottom: 0.4rem;

@@ -72,6 +72,30 @@ describe('CategoryHomeComponent', () => {
           .filter(([k]) => k.startsWith('englisch-'))
           .reduce((s, [, v]) => s + (v.incorrect ?? 0), 0);
       }),
+      sachkundeCorrectCount: computed(() => {
+        const types = byTypeSignal();
+        return Object.entries(types)
+          .filter(
+            ([k]) =>
+              k.startsWith('sachkunde-') ||
+              k === 'deutsch-wochentage' ||
+              k === 'deutsch-monate' ||
+              k === 'deutsch-alphabet'
+          )
+          .reduce((s, [, v]) => s + (v.correct ?? 0), 0);
+      }),
+      sachkundeIncorrectCount: computed(() => {
+        const types = byTypeSignal();
+        return Object.entries(types)
+          .filter(
+            ([k]) =>
+              k.startsWith('sachkunde-') ||
+              k === 'deutsch-wochentage' ||
+              k === 'deutsch-monate' ||
+              k === 'deutsch-alphabet'
+          )
+          .reduce((s, [, v]) => s + (v.incorrect ?? 0), 0);
+      }),
       goalProgressPercent: signal(0).asReadonly(),
       isGoalReached: isGoalReachedSignal.asReadonly(),
       clockGoalProgressPercent: signal(0).asReadonly(),
@@ -80,11 +104,14 @@ describe('CategoryHomeComponent', () => {
       isDeutschGoalReached: signal(false).asReadonly(),
       englischGoalProgressPercent: signal(0).asReadonly(),
       isEnglischGoalReached: signal(false).asReadonly(),
+      sachkundeGoalProgressPercent: signal(0).asReadonly(),
+      isSachkundeGoalReached: signal(false).asReadonly(),
       categoryCorrectSum: (_cat: PracticeCategory) => 0,
       categoryGoalSum: (cat: PracticeCategory) => {
         if (cat === 'math') return 20;
         if (cat === 'clock') return 20;
-        if (cat === 'deutsch') return 25;
+        if (cat === 'deutsch') return 10;
+        if (cat === 'sachkunde') return 35;
         return 20;
       },
     };
@@ -123,10 +150,11 @@ describe('CategoryHomeComponent', () => {
     expect(el.textContent).toContain('Schlaufuchs');
   });
 
-  it('should show four practice category cards including Englisch', () => {
+  it('should show five practice category cards including Sachkunde and Englisch', () => {
     const el: HTMLElement = fixture.nativeElement;
     const cards = el.querySelectorAll('.category-card');
-    expect(cards.length).toBe(4);
+    expect(cards.length).toBe(5);
+    expect(el.textContent).toContain('Sachkunde');
     expect(el.textContent).toContain('Englisch');
     expect(el.textContent).not.toContain('Badges, Medaillen');
   });

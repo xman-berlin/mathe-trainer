@@ -166,8 +166,35 @@ export const routes: Routes = [
       ),
     canActivate: [authGuard],
   },
+  // Sachkunde routes
   {
-    path: 'deutsch/wochentage',
+    path: 'sachkunde',
+    loadComponent: () =>
+      import('./components/sachkunde-category-overview/sachkunde-category-overview').then(
+        (m) => m.SachkundeCategoryOverviewComponent
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'sachkunde/wiener-bezirke',
+    loadComponent: () =>
+      import('./components/sachkunde-quiz-exercise/sachkunde-quiz-exercise').then(
+        (m) => m.SachkundeQuizExerciseComponent
+      ),
+    data: { mode: 'districts' },
+    canActivate: [authGuard],
+  },
+  {
+    path: 'sachkunde/bundeslaender',
+    loadComponent: () =>
+      import('./components/sachkunde-quiz-exercise/sachkunde-quiz-exercise').then(
+        (m) => m.SachkundeQuizExerciseComponent
+      ),
+    data: { mode: 'states' },
+    canActivate: [authGuard],
+  },
+  {
+    path: 'sachkunde/wochentage',
     loadComponent: () =>
       import('./components/sequence-exercise/sequence-exercise').then(
         (m) => m.SequenceExerciseComponent
@@ -176,7 +203,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'deutsch/monate',
+    path: 'sachkunde/monate',
     loadComponent: () =>
       import('./components/sequence-exercise/sequence-exercise').then(
         (m) => m.SequenceExerciseComponent
@@ -185,7 +212,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'deutsch/alphabet',
+    path: 'sachkunde/alphabet',
     loadComponent: () =>
       import('./components/sequence-exercise/sequence-exercise').then(
         (m) => m.SequenceExerciseComponent
@@ -224,6 +251,9 @@ export const routes: Routes = [
   { path: 'vokabeln/verwalten', redirectTo: '/deutsch/verwalten', pathMatch: 'full' },
   { path: 'uebung', redirectTo: 'mathe/uebung', pathMatch: 'full' },
   { path: 'zeitrennen', redirectTo: 'mathe/zeitrennen', pathMatch: 'full' },
+  { path: 'deutsch/wochentage', redirectTo: '/sachkunde/wochentage', pathMatch: 'full' },
+  { path: 'deutsch/monate', redirectTo: '/sachkunde/monate', pathMatch: 'full' },
+  { path: 'deutsch/alphabet', redirectTo: '/sachkunde/alphabet', pathMatch: 'full' },
 
   { path: '**', redirectTo: '/login' },
 ];

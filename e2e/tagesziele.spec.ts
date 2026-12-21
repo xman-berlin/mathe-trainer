@@ -9,11 +9,12 @@ test.describe('Tagesziele pro Übung', () => {
   });
 
   test('home shows roll-up goals with catalog defaults', async ({ page }) => {
-    // Mathe 15+5+5+5=30, Uhrzeit 10+5+5=20, Deutsch 10+5+5+5=25, Englisch 20
+    // Mathe 15+5+5+5=30, Uhrzeit 10+5+5=20, Deutsch 10, Sachkunde 10+10+5+5+5=35, Englisch 20
     // Use card classes — /Deutsch/ also matches Englisch copy ("deutsche …").
     await expect(page.locator('a.category-card.mathe-card')).toContainText(/Ziel:\s*0\/30/);
     await expect(page.locator('a.category-card.uhrzeit-card')).toContainText(/Ziel:\s*0\/20/);
-    await expect(page.locator('a.category-card.vokabeln-card')).toContainText(/Ziel:\s*0\/25/);
+    await expect(page.locator('a.category-card.vokabeln-card')).toContainText(/Ziel:\s*0\/10/);
+    await expect(page.locator('a.category-card.sachkunde-card')).toContainText(/Ziel:\s*0\/35/);
     await expect(page.locator('a.category-card.englisch-card')).toContainText(/Ziel:\s*0\/20/);
   });
 
