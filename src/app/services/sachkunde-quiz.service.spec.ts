@@ -64,6 +64,7 @@ describe('SachkundeQuizService', () => {
       expect(q.options[q.correctIndex]).toBe(q.correctAnswer);
       expect(VIENNA_DISTRICTS.some((d) => d.name === q.correctAnswer)).toBeTrue();
       expect(q.prompt).toContain('Wiener Gemeindebezirk');
+      expect(q.statsType).toBe('sachkunde-bezirke-name');
       expect(q.options.every((name) => VIENNA_DISTRICTS.some((d) => d.name === name))).toBeTrue();
     }
   });
@@ -78,6 +79,26 @@ describe('SachkundeQuizService', () => {
       expect(number).toBeGreaterThanOrEqual(1);
       expect(number).toBeLessThanOrEqual(23);
       expect(q.prompt).toContain('Welche Nummer hat der Bezirk');
+      expect(q.statsType).toBe('sachkunde-bezirke-nummer');
+    }
+  });
+
+  it('should mix district directions when none is requested', () => {
+    const prompts = new Set<string>();
+    for (let i = 0; i < 80; i++) {
+      const q = service.generateDistrictQuestion();
+      prompts.add(q.prompt.includes('Welche Nummer') ? 'name-to-number' : 'number-to-name');
+    }
+    expect(prompts.has('name-to-number')).toBeTrue();
+    expect(prompts.has('number-to-name')).toBeTrue();
+  });
+
+  it('should not repeat the same district immediately', () => {
+    let previous = service.generateDistrictQuestion();
+    for (let i = 0; i < 40; i++) {
+      const next = service.generateDistrictQuestion(undefined, Number(previous.itemKey));
+      expect(next.itemKey).not.toBe(previous.itemKey);
+      previous = next;
     }
   });
 
@@ -91,12 +112,34 @@ describe('SachkundeQuizService', () => {
       expect(new Set(toCapital.options).size).toBe(5);
       expect(capitals.has(toCapital.correctAnswer)).toBeTrue();
       expect(toCapital.prompt).toContain('Landeshauptstadt');
+      expect(toCapital.statsType).toBe('sachkunde-bundesland-hauptstadt');
 
       const toState = service.generateStateQuestion('capital-to-state');
       expect(toState.options.length).toBe(5);
       expect(new Set(toState.options).size).toBe(5);
       expect(states.has(toState.correctAnswer)).toBeTrue();
       expect(toState.prompt).toContain('Bundesland');
+      expect(toState.statsType).toBe('sachkunde-hauptstadt-bundesland');
+    }
+  });
+
+  it('should mix state directions when none is requested', () => {
+    const prompts = new Set<string>();
+    for (let i = 0; i < 80; i++) {
+      const q = service.generateStateQuestion();
+      prompts.add(q.prompt.includes('Landeshauptstadt') ? 'state-to-capital' : 'capital-to-state');
+    }
+    expect(prompts.has('state-to-capital')).toBeTrue();
+    expect(prompts.has('capital-to-state')).toBeTrue();
+  });
+
+  it('should not repeat the same state immediately', () => {
+    let previous = service.generateStateQuestion();
+    for (let i = 0; i < 40; i++) {
+      const next = service.generateStateQuestion(undefined, previous.itemKey);
+      expect(next.itemKey).not.toBe(previous.itemKey);
+      expect(next.prompt).not.toBe(previous.prompt);
+      previous = next;
     }
   });
 

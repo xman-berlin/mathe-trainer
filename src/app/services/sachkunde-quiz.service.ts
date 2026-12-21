@@ -16,6 +16,8 @@ export interface SachkundeQuestion {
   options: string[];
   correctIndex: number;
   correctAnswer: string;
+  itemKey: string;
+  statsType: string;
 }
 
 export function shuffleArray<T>(items: readonly T[], random: () => number = Math.random): T[] {
@@ -47,6 +49,15 @@ function pickItem<T>(items: readonly T[], random: () => number): T {
   return items[Math.floor(random() * items.length)];
 }
 
+function pickExcluding<T>(
+  items: readonly T[],
+  isExcluded: (item: T) => boolean,
+  random: () => number
+): T {
+  const pool = items.filter((item) => !isExcluded(item));
+  return pickItem(pool.length > 0 ? pool : items, random);
+}
+
 @Injectable({ providedIn: 'root' })
 export class SachkundeQuizService {
   getDistricts(): readonly ViennaDistrict[] {
@@ -58,38 +69,68 @@ export class SachkundeQuizService {
   }
 
   generateDistrictQuestion(
-    direction: DistrictDirection,
+    direction?: DistrictDirection,
+    excludeNumber?: number,
     random: () => number = Math.random
   ): SachkundeQuestion {
-    const district = pickItem(VIENNA_DISTRICTS, random);
-    if (direction === 'number-to-name') {
+    const resolvedDirection =
+      direction ?? (random() < 0.5 ? 'number-to-name' : 'name-to-number');
+    const district = pickExcluding(
+      VIENNA_DISTRICTS,
+      (item) => excludeNumber !== undefined && item.number === excludeNumber,
+      random
+    );
+
+    if (resolvedDirection === 'number-to-name') {
       const names = VIENNA_DISTRICTS.map((d) => d.name);
-      const { options, correctIndex } = buildChoiceOptions(district.name, names, SACHKUNDE_OPTION_COUNT, random);
+      const { options, correctIndex } = buildChoiceOptions(
+        district.name,
+        names,
+        SACHKUNDE_OPTION_COUNT,
+        random
+      );
       return {
         prompt: `Wie heißt der ${district.number}. Wiener Gemeindebezirk?`,
         options,
         correctIndex,
         correctAnswer: district.name,
+        itemKey: String(district.number),
+        statsType: 'sachkunde-bezirke-name',
       };
     }
 
     const numbers = VIENNA_DISTRICTS.map((d) => String(d.number));
     const correct = String(district.number);
-    const { options, correctIndex } = buildChoiceOptions(correct, numbers, SACHKUNDE_OPTION_COUNT, random);
+    const { options, correctIndex } = buildChoiceOptions(
+      correct,
+      numbers,
+      SACHKUNDE_OPTION_COUNT,
+      random
+    );
     return {
       prompt: `Welche Nummer hat der Bezirk ${district.name}?`,
       options,
       correctIndex,
       correctAnswer: correct,
+      itemKey: String(district.number),
+      statsType: 'sachkunde-bezirke-nummer',
     };
   }
 
   generateStateQuestion(
-    direction: StateDirection,
+    direction?: StateDirection,
+    excludeState?: string,
     random: () => number = Math.random
   ): SachkundeQuestion {
-    const entry = pickItem(AUSTRIAN_STATES, random);
-    if (direction === 'state-to-capital') {
+    const resolvedDirection =
+      direction ?? (random() < 0.5 ? 'state-to-capital' : 'capital-to-state');
+    const entry = pickExcluding(
+      AUSTRIAN_STATES,
+      (item) => excludeState !== undefined && item.state === excludeState,
+      random
+    );
+
+    if (resolvedDirection === 'state-to-capital') {
       const capitals = AUSTRIAN_STATES.map((s) => s.capital);
       const { options, correctIndex } = buildChoiceOptions(
         entry.capital,
@@ -102,6 +143,8 @@ export class SachkundeQuizService {
         options,
         correctIndex,
         correctAnswer: entry.capital,
+        itemKey: entry.state,
+        statsType: 'sachkunde-bundesland-hauptstadt',
       };
     }
 
@@ -117,6 +160,8 @@ export class SachkundeQuizService {
       options,
       correctIndex,
       correctAnswer: entry.state,
+      itemKey: entry.state,
+      statsType: 'sachkunde-hauptstadt-bundesland',
     };
   }
 }

@@ -55,5 +55,3 @@ export const AUSTRIAN_STATES: readonly AustrianState[] = [
 ];
 
 export const SACHKUNDE_OPTION_COUNT = 5;
-export const SACHKUNDE_DEFAULT_ROUND_SIZE = 10;
-export const SACHKUNDE_ROUND_SIZE_CHOICES = [5, 10, 15, 20] as const;

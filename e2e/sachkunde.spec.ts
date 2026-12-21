@@ -20,25 +20,41 @@ test.describe('Sachkunde exercises', () => {
     await expect(page.getByRole('link', { name: 'Alphabet' })).toBeVisible();
   });
 
-  test('district quiz offers five options and both directions', async ({ page }) => {
+  test('district quiz offers five options without direction or round controls', async ({ page }) => {
     await page.getByRole('link', { name: 'Wiener Bezirke' }).click();
     await expect(page.locator('.option-btn')).toHaveCount(5);
-    await expect(page.getByText(/Aufgabe 1 \/ 10/)).toBeVisible();
-
-    await page.getByRole('button', { name: 'Name → Nummer' }).click();
-    await expect(page.getByText(/Welche Nummer hat der Bezirk/)).toBeVisible();
-    await expect(page.locator('.option-btn')).toHaveCount(5);
+    await expect(page.getByRole('button', { name: 'Nummer → Name' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Name → Nummer' })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Aufgaben pro Runde' })).toHaveCount(0);
+    await expect(page.getByText(/Wie heißt der \d+\. Wiener Gemeindebezirk\?|Welche Nummer hat der Bezirk/)).toBeVisible();
 
     await page.locator('.option-btn').first().click();
     await expect(page.locator('.feedback-message')).toBeVisible();
   });
 
-  test('state quiz offers five options and both directions', async ({ page }) => {
+  test('state quiz mixes directions without a direction toggle', async ({ page }) => {
     await page.getByRole('link', { name: 'Bundesländer' }).click();
     await expect(page.locator('.option-btn')).toHaveCount(5);
-    await page.getByRole('button', { name: 'Hauptstadt → Land' }).click();
-    await expect(page.getByText(/Zu welchem Bundesland gehört/)).toBeVisible();
-    await expect(page.locator('.option-btn')).toHaveCount(5);
+    await expect(page.getByRole('button', { name: 'Land → Hauptstadt' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Hauptstadt → Land' })).toHaveCount(0);
+    await expect(
+      page.getByText(/Was ist die Landeshauptstadt von|Zu welchem Bundesland gehört/)
+    ).toBeVisible();
+  });
+
+  test('unsolved district and state questions stay after leaving', async ({ page }) => {
+    await page.getByRole('link', { name: 'Wiener Bezirke' }).click();
+    const districtPrompt = await page.locator('.question-text').innerText();
+    await page.getByRole('link', { name: '← Zurück' }).click();
+    await page.getByRole('link', { name: 'Wiener Bezirke' }).click();
+    await expect(page.locator('.question-text')).toHaveText(districtPrompt);
+
+    await page.getByRole('link', { name: '← Zurück' }).click();
+    await page.getByRole('link', { name: 'Bundesländer' }).click();
+    const statePrompt = await page.locator('.question-text').innerText();
+    await page.getByRole('link', { name: '← Zurück' }).click();
+    await page.getByRole('link', { name: 'Bundesländer' }).click();
+    await expect(page.locator('.question-text')).toHaveText(statePrompt);
   });
 
   test('legacy deutsch sequence urls redirect to sachkunde', async ({ page }) => {
