@@ -61,6 +61,7 @@ export class StatsService {
   private clockGoalBonusAwarded = signal(false);
   private deutschGoalBonusAwarded = signal(false);
   private englischGoalBonusAwarded = signal(false);
+  private sachkundeGoalBonusAwarded = signal(false);
 
   private date = signal(this.today());
   private byType = signal<Record<string, ExerciseTypeStats>>({});
@@ -81,6 +82,8 @@ export class StatsService {
   ];
   // Clock exercise types
   private readonly clockTypes = ['clock-full', 'clock-half', 'clock-quarter', 'clock-fiveMin', 'clock-setClock-full', 'clock-setClock-half', 'clock-setClock-quarter', 'clock-setClock-fiveMin', 'clock-setClock-fiveMinAfter', 'clock-setClock-fiveMinBefore', 'clock-setClock-fiveMinHalf', 'clock-zeitspanne', 'clock-verspaetung'];
+  /** Sequence exercises keep legacy deutsch-* keys so existing progress stays intact. */
+  private readonly sachkundeLegacyTypes = ['deutsch-wochentage', 'deutsch-monate', 'deutsch-alphabet'];
 
   readonly statsByType = this.byType.asReadonly();
   readonly goalsByExerciseMap = this.goalsByExercise.asReadonly();
@@ -143,12 +146,13 @@ export class StatsService {
   readonly isClockGoalReached = computed(() => this.isCategoryGoalReached('clock'));
   readonly bestStreaksByType = this.bestStreaksByTypeSignal.asReadonly();
 
-  // Deutsch-specific stats (includes hangman for badges; goals exclude hangman via catalog)
+  // Deutsch-specific stats (includes hangman for badges; goals exclude hangman via catalog).
+  // Sequence types moved to Sachkunde keep their deutsch-* keys but no longer count here.
   readonly deutschCorrectCount = computed(() => {
     const types = this.byType();
     let total = 0;
     for (const [type, stats] of Object.entries(types)) {
-      if (type.startsWith('deutsch-')) {
+      if (type.startsWith('deutsch-') && !this.sachkundeLegacyTypes.includes(type)) {
         total += stats.correct ?? 0;
       }
     }
@@ -159,7 +163,7 @@ export class StatsService {
     const types = this.byType();
     let total = 0;
     for (const [type, stats] of Object.entries(types)) {
-      if (type.startsWith('deutsch-')) {
+      if (type.startsWith('deutsch-') && !this.sachkundeLegacyTypes.includes(type)) {
         total += stats.incorrect ?? 0;
       }
     }
@@ -204,6 +208,36 @@ export class StatsService {
     return Math.min(100, Math.round((this.categoryCorrectSum('englisch') / goal) * 100));
   });
   readonly isEnglischGoalReached = computed(() => this.isCategoryGoalReached('englisch'));
+
+  readonly sachkundeCorrectCount = computed(() => {
+    const types = this.byType();
+    let total = 0;
+    for (const [type, stats] of Object.entries(types)) {
+      if (type.startsWith('sachkunde-') || this.sachkundeLegacyTypes.includes(type)) {
+        total += stats.correct ?? 0;
+      }
+    }
+    return total;
+  });
+
+  readonly sachkundeIncorrectCount = computed(() => {
+    const types = this.byType();
+    let total = 0;
+    for (const [type, stats] of Object.entries(types)) {
+      if (type.startsWith('sachkunde-') || this.sachkundeLegacyTypes.includes(type)) {
+        total += stats.incorrect ?? 0;
+      }
+    }
+    return total;
+  });
+
+  readonly currentSachkundeGoal = computed(() => this.categoryGoalSum('sachkunde'));
+  readonly sachkundeGoalProgressPercent = computed(() => {
+    const goal = this.currentSachkundeGoal();
+    if (goal <= 0) return 0;
+    return Math.min(100, Math.round((this.categoryCorrectSum('sachkunde') / goal) * 100));
+  });
+  readonly isSachkundeGoalReached = computed(() => this.isCategoryGoalReached('sachkunde'));
 
   constructor() {
     this.load();
@@ -341,6 +375,10 @@ export class StatsService {
     this.distributeCategoryGoal('englisch', count);
   }
 
+  setSachkundeDailyGoal(count: number): void {
+    this.distributeCategoryGoal('sachkunde', count);
+  }
+
   private distributeCategoryGoal(category: PracticeCategory, count: number): void {
     const tiles = tilesForCategory(category);
     if (tiles.length === 0) return;
@@ -382,6 +420,7 @@ export class StatsService {
     this.clockGoalBonusAwarded.set(false);
     this.deutschGoalBonusAwarded.set(false);
     this.englischGoalBonusAwarded.set(false);
+    this.sachkundeGoalBonusAwarded.set(false);
     // Goals are user preferences — preserved across days
     this.persist();
   }
@@ -799,7 +838,12 @@ export class StatsService {
 
     const isMathType = this.mathTypes.includes(exerciseType);
     const isClockType = this.clockTypes.includes(exerciseType);
-    const isDeutschType = exerciseType.startsWith('deutsch-') && exerciseType !== 'deutsch-hangman';
+    const isSachkundeType =
+      exerciseType.startsWith('sachkunde-') || this.sachkundeLegacyTypes.includes(exerciseType);
+    const isDeutschType =
+      exerciseType.startsWith('deutsch-') &&
+      exerciseType !== 'deutsch-hangman' &&
+      !this.sachkundeLegacyTypes.includes(exerciseType);
     const isEnglischType = exerciseType.startsWith('englisch-');
 
     // Check math goal bonus
@@ -843,6 +887,16 @@ export class StatsService {
         this.englischGoalBonusAwarded.set(true);
       } catch (error) {
         console.error('Failed to award Englisch goal bonus:', error);
+      }
+    }
+
+    if (isSachkundeType && this.isSachkundeGoalReached() && !this.sachkundeGoalBonusAwarded()) {
+      try {
+        const userId = this.auth.currentUser()!.id;
+        await this.coinsService.awardCoins(userId, 10, 'daily_goal', 'sachkunde');
+        this.sachkundeGoalBonusAwarded.set(true);
+      } catch (error) {
+        console.error('Failed to award Sachkunde goal bonus:', error);
       }
     }
   }

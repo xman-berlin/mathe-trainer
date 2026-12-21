@@ -327,7 +327,40 @@
   }
 }
 
-/* Landscape */
+/* Landscape: task left, choices right */
+@media (orientation: landscape) and (min-width: 700px) {
+  .exercise-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto auto;
+    align-content: start;
+    align-items: start;
+    max-width: 1000px;
+    gap: 0.75rem 1.5rem;
+    padding: 4.25rem 1rem 1.5rem;
+  }
+
+  .exercise-title,
+  .plan-progress-banner {
+    grid-column: 1 / -1;
+  }
+
+  .question-area,
+  .feedback-area,
+  .streak-display,
+  .result-summary {
+    grid-column: 1;
+    max-width: none;
+  }
+
+  .options-grid {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    max-width: none;
+    align-self: stretch;
+  }
+}
+
 @media (orientation: landscape) and (min-width: 700px) {
   .back-home-btn {
     position: absolute;

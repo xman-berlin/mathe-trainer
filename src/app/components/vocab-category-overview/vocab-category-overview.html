@@ -69,64 +69,6 @@
         <p>Wörter erraten, Buchstabe für Buchstabe</p>
       </a>
 
-      <a
-        routerLink="/deutsch/wochentage"
-        class="action-card weekdays-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-wochentage')"
-      >
-        <div class="card-icon">📅</div>
-        <h3>Wochentage</h3>
-        <p>Tage der Woche und ihre Reihenfolge</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-wochentage')"
-        >
-          Ziel: {{ stats.correctFor('deutsch-wochentage') }} /
-          {{ stats.goalFor('deutsch-wochentage') }}
-          @if (stats.isExerciseGoalReached('deutsch-wochentage')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-          }
-        </p>
-      </a>
-
-      <a
-        routerLink="/deutsch/monate"
-        class="action-card months-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-monate')"
-      >
-        <div class="card-icon">🗓️</div>
-        <h3>Monate</h3>
-        <p>Monate des Jahres und ihre Reihenfolge</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-monate')"
-        >
-          Ziel: {{ stats.correctFor('deutsch-monate') }} / {{ stats.goalFor('deutsch-monate') }}
-          @if (stats.isExerciseGoalReached('deutsch-monate')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-          }
-        </p>
-      </a>
-
-      <a
-        routerLink="/deutsch/alphabet"
-        class="action-card alphabet-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-alphabet')"
-      >
-        <div class="card-icon">🔤</div>
-        <h3>Alphabet</h3>
-        <p>Buchstaben und ihre Reihenfolge im Alphabet</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-alphabet')"
-        >
-          Ziel: {{ stats.correctFor('deutsch-alphabet') }} /
-          {{ stats.goalFor('deutsch-alphabet') }}
-          @if (stats.isExerciseGoalReached('deutsch-alphabet')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-          }
-        </p>
-      </a>
     </div>
   </section>
 </div>

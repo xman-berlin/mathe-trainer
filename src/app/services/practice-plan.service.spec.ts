@@ -89,6 +89,10 @@ describe('PracticePlanService', () => {
     service.recordCorrect('math');
     expect(service.currentBlock()?.id).toBe('deutsch');
     expect(router.navigateByUrl).toHaveBeenCalledWith('/deutsch/rechtschreibung');
+    service.recordCorrect('deutsch');
+    service.recordCorrect('deutsch');
+    expect(service.currentBlock()?.id).toBe('weekdays');
+    expect(service.currentBlock()?.route).toBe('/sachkunde/wochentage');
   });
 
   it('should complete and navigate home after the last block', () => {

@@ -92,6 +92,48 @@
         </a>
 
         <a
+          routerLink="/sachkunde"
+          class="category-card sachkunde-card"
+          [class.category-card--goal-done]="isSachkundeGoalReached()"
+        >
+          <div class="card-icon">🌍</div>
+          <h3>Sachkunde</h3>
+          <p>Bezirke, Bundesländer, Monate, Tage &amp; Alphabet</p>
+          <div class="card-stats">
+            <div class="stats-badges">
+              <span class="stat-correct">✓ {{ sachkundeCorrectCount() }}</span>
+              <span class="stat-incorrect">✗ {{ sachkundeIncorrectCount() }}</span>
+            </div>
+            <div class="stats-goal">
+              Ziel: {{ sachkundeGoalProgressCorrect() }}/{{ sachkundeGoalTotal() }}
+            </div>
+            @if (isSachkundeGoalReached()) {
+              <div class="goal-done-block" aria-label="Tagesziel erreicht">
+                <svg class="goal-done-check" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+                  <circle cx="26" cy="26" r="24" fill="#22c55e" stroke="#16a34a" stroke-width="2" />
+                  <path
+                    d="M14 27 l8 8 16-18"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="goal-done-label">Geschafft!</span>
+              </div>
+            } @else {
+              <div class="stats-progress-bar">
+                <div
+                  class="stats-progress-fill"
+                  [style.width.%]="sachkundeGoalProgressPercent()"
+                ></div>
+              </div>
+            }
+          </div>
+        </a>
+
+        <a
           routerLink="/deutsch"
           class="category-card vokabeln-card"
           [class.category-card--goal-done]="isDeutschGoalReached()"

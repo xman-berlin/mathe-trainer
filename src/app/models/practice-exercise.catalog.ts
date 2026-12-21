@@ -3,7 +3,7 @@
  * Hangman / games / Zeitrennen / Verwalten are intentionally omitted.
  */
 
-export type PracticeCategory = 'math' | 'clock' | 'deutsch' | 'englisch';
+export type PracticeCategory = 'math' | 'clock' | 'deutsch' | 'englisch' | 'sachkunde';
 
 export interface PracticeExerciseTile {
   id: string;
@@ -89,26 +89,42 @@ export const PRACTICE_EXERCISE_CATALOG: readonly PracticeExerciseTile[] = [
     statsKeys: ['deutsch-rechtschreibung'],
   },
   {
+    id: 'sachkunde-bezirke',
+    category: 'sachkunde',
+    title: 'Wiener Bezirke',
+    route: '/sachkunde/wiener-bezirke',
+    defaultDailyGoal: 10,
+    statsKeys: ['sachkunde-bezirke-name', 'sachkunde-bezirke-nummer'],
+  },
+  {
+    id: 'sachkunde-bundeslaender',
+    category: 'sachkunde',
+    title: 'Bundesländer',
+    route: '/sachkunde/bundeslaender',
+    defaultDailyGoal: 10,
+    statsKeys: ['sachkunde-bundesland-hauptstadt', 'sachkunde-hauptstadt-bundesland'],
+  },
+  {
     id: 'deutsch-wochentage',
-    category: 'deutsch',
+    category: 'sachkunde',
     title: 'Wochentage',
-    route: '/deutsch/wochentage',
+    route: '/sachkunde/wochentage',
     defaultDailyGoal: 5,
     statsKeys: ['deutsch-wochentage'],
   },
   {
     id: 'deutsch-monate',
-    category: 'deutsch',
+    category: 'sachkunde',
     title: 'Monate',
-    route: '/deutsch/monate',
+    route: '/sachkunde/monate',
     defaultDailyGoal: 5,
     statsKeys: ['deutsch-monate'],
   },
   {
     id: 'deutsch-alphabet',
-    category: 'deutsch',
+    category: 'sachkunde',
     title: 'Alphabet',
-    route: '/deutsch/alphabet',
+    route: '/sachkunde/alphabet',
     defaultDailyGoal: 5,
     statsKeys: ['deutsch-alphabet'],
   },

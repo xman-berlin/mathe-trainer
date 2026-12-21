@@ -138,3 +138,9 @@ Do not leave “what's next?” suggestions that include cleanup that should alr
 **Mistake**: `clampDailyGoal` used `Math.max(1, …)` and inputs had `min="1"`, so setting a tile to 0 always jumped back to 1.
 
 **Rule**: Allow 0 as “no target today” for that exercise. Keep max 100. Category reached = all tiles with goal &gt; 0 met; all-zero category is not reached (no bonus).
+
+## 2026-12-21 — Sachkunde quizzes: mix direction, no rounds, persist the open task
+
+**Mistake**: Bezirke and Bundesländer shipped with a direction toggle and a round-size control. The same district could appear twice in a row, and leaving the page rolled a new question.
+
+**Rule**: Sachkunde multiple-choice (Bezirke, Bundesländer) mixes both question directions with no toggle. Do not add a round length; the daily goal already sets how many answers count. Never place the same district or state on two consecutive questions. Persist the unsolved question (localStorage) and restore it on re-entry; clear it only after the answer is submitted.

@@ -1,0 +1,176 @@
+<div class="overview-page">
+  <a routerLink="/" class="back-home-btn">← Zurück</a>
+
+  <div class="hero">
+    <div class="hero-content">
+      <h1>🌍 Sachkunde</h1>
+      <p>Bezirke, Bundesländer, Monate, Wochentage und Alphabet</p>
+    </div>
+  </div>
+
+  <section class="content-area">
+    <div class="stats-card">
+      <h2>Heutige Statistik</h2>
+      <app-stats-badge
+        [correctCount]="correctCount"
+        [incorrectCount]="incorrectCount"
+        [showTotal]="true"
+      />
+
+      <div class="goal-section">
+        <div class="goal-header">
+          <div class="goal-label">Tagesziel: {{ goalCorrect() }} / {{ goalTotal() }}</div>
+          <button class="goal-edit-btn-inline" (click)="editGoal()" aria-label="Ziele bearbeiten">
+            ⚙️
+          </button>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" [style.width.%]="goalProgressPercent()"></div>
+        </div>
+        @if (isGoalReached()) {
+          <div class="goal-reached-badge">🎯 Ziel erreicht!</div>
+        }
+      </div>
+    </div>
+
+    <div class="action-cards">
+      <a
+        routerLink="/sachkunde/wiener-bezirke"
+        class="action-card practice-card"
+        [class.action-card--goal-done]="stats.isExerciseGoalReached('sachkunde-bezirke')"
+      >
+        <div class="card-icon">🗺️</div>
+        <h3>Wiener Bezirke</h3>
+        <p>Nummer und Name der 23 Gemeindebezirke</p>
+        <p
+          class="tile-goal"
+          [class.tile-goal--done]="stats.isExerciseGoalReached('sachkunde-bezirke')"
+        >
+          Ziel: {{ stats.correctFor('sachkunde-bezirke') }} /
+          {{ stats.goalFor('sachkunde-bezirke') }}
+          @if (stats.isExerciseGoalReached('sachkunde-bezirke')) {
+            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          }
+        </p>
+      </a>
+
+      <a
+        routerLink="/sachkunde/bundeslaender"
+        class="action-card hangman-card"
+        [class.action-card--goal-done]="stats.isExerciseGoalReached('sachkunde-bundeslaender')"
+      >
+        <div class="card-icon">🇦🇹</div>
+        <h3>Bundesländer</h3>
+        <p>Bundesland und Landeshauptstadt zuordnen</p>
+        <p
+          class="tile-goal"
+          [class.tile-goal--done]="stats.isExerciseGoalReached('sachkunde-bundeslaender')"
+        >
+          Ziel: {{ stats.correctFor('sachkunde-bundeslaender') }} /
+          {{ stats.goalFor('sachkunde-bundeslaender') }}
+          @if (stats.isExerciseGoalReached('sachkunde-bundeslaender')) {
+            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          }
+        </p>
+      </a>
+
+      <a
+        routerLink="/sachkunde/wochentage"
+        class="action-card weekdays-card"
+        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-wochentage')"
+      >
+        <div class="card-icon">📅</div>
+        <h3>Wochentage</h3>
+        <p>Tage der Woche und ihre Reihenfolge</p>
+        <p
+          class="tile-goal"
+          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-wochentage')"
+        >
+          Ziel: {{ stats.correctFor('deutsch-wochentage') }} /
+          {{ stats.goalFor('deutsch-wochentage') }}
+          @if (stats.isExerciseGoalReached('deutsch-wochentage')) {
+            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          }
+        </p>
+      </a>
+
+      <a
+        routerLink="/sachkunde/monate"
+        class="action-card months-card"
+        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-monate')"
+      >
+        <div class="card-icon">🗓️</div>
+        <h3>Monate</h3>
+        <p>Monate des Jahres und ihre Reihenfolge</p>
+        <p
+          class="tile-goal"
+          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-monate')"
+        >
+          Ziel: {{ stats.correctFor('deutsch-monate') }} / {{ stats.goalFor('deutsch-monate') }}
+          @if (stats.isExerciseGoalReached('deutsch-monate')) {
+            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          }
+        </p>
+      </a>
+
+      <a
+        routerLink="/sachkunde/alphabet"
+        class="action-card alphabet-card"
+        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-alphabet')"
+      >
+        <div class="card-icon">🔤</div>
+        <h3>Alphabet</h3>
+        <p>Buchstaben und ihre Reihenfolge im Alphabet</p>
+        <p
+          class="tile-goal"
+          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-alphabet')"
+        >
+          Ziel: {{ stats.correctFor('deutsch-alphabet') }} /
+          {{ stats.goalFor('deutsch-alphabet') }}
+          @if (stats.isExerciseGoalReached('deutsch-alphabet')) {
+            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          }
+        </p>
+      </a>
+    </div>
+  </section>
+</div>
+
+@if (showGoalEditor()) {
+  <div
+    class="modal-overlay"
+    (click)="cancelGoalEdit()"
+    (keydown.escape)="cancelGoalEdit()"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+  >
+    <div
+      class="goal-editor-modal"
+      (click)="$event.stopPropagation()"
+      (keydown)="$event.stopPropagation()"
+      role="document"
+    >
+      <h3>Tagesziele festlegen</h3>
+      <p>Wie viele Aufgaben möchtest du pro Übung richtig lösen?</p>
+      <div class="goal-tile-list">
+        @for (tile of goalTiles; track tile.id) {
+          <label class="goal-tile-row">
+            <span>{{ tile.title }}</span>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              [ngModel]="editGoalDraft()[tile.id]"
+              (ngModelChange)="updateDraft(tile.id, $event)"
+            />
+          </label>
+        }
+      </div>
+      <div class="modal-actions">
+        <button class="primary-btn" (click)="saveGoal()">Speichern</button>
+        <button class="secondary-btn" (click)="cancelGoalEdit()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,69 @@
+<div class="ex-shell sachkunde-quiz-root">
+  <div class="ex-shell-container">
+    <a routerLink="/sachkunde" class="back-btn">← Zurück</a>
+
+    <div class="exercise-content">
+      <h1 class="page-title">{{ title() }}</h1>
+
+      @if (question(); as q) {
+        <div class="task-card" role="group" aria-label="Aufgabe">
+          <p class="question-text">{{ q.prompt }}</p>
+        </div>
+      }
+
+      <app-exercise-status-card
+        [streak]="streak"
+        [bestStreak]="bestStreak"
+        [correctCount]="typeCorrectCount"
+        [incorrectCount]="typeIncorrectCount"
+        [difficulty]="noDifficulty"
+      />
+
+      @if (question(); as q) {
+        <div class="answer-section">
+          <div class="options-grid" role="group" aria-label="Antwortmöglichkeiten">
+            @for (opt of q.options; track opt; let i = $index) {
+              <button
+                type="button"
+                class="option-btn"
+                [class.selected]="selectedOption() === i"
+                [class.correct-highlight]="feedback() === 'incorrect' && i === q.correctIndex"
+                [class.incorrect-highlight]="
+                  feedback() === 'incorrect' && selectedOption() === i && i !== q.correctIndex
+                "
+                [disabled]="disabled()"
+                (click)="selectAnswer(i)"
+              >
+                {{ opt }}
+              </button>
+            }
+          </div>
+
+          <div
+            class="feedback-area"
+            [class.correct]="feedback() === 'correct'"
+            [class.incorrect]="feedback() === 'incorrect'"
+          >
+            @if (feedback() === 'correct') {
+              <div class="feedback-message correct-msg">✓ Richtig!</div>
+            }
+            @if (feedback() === 'incorrect') {
+              <div class="feedback-message incorrect-msg">
+                ✗ Falsch — richtig: <strong>{{ q.correctAnswer }}</strong>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (showMilestone()) {
+        <div class="confetti-container">
+          @for (i of confettiPieces; track i) {
+            <div class="confetti" [style.--delay]="i * 0.1 + 's'" [style.--x]="confettiX[i]"></div>
+          }
+        </div>
+        <div class="milestone-popup ex-shell-full">🎉 {{ milestoneValue() }}er Serie! 🎉</div>
+      }
+    </div>
+  </div>
+</div>

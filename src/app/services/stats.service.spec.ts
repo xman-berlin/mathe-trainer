@@ -263,9 +263,40 @@ describe('StatsService', () => {
       expect(service.deutschIncorrectCount()).toBe(3);
     });
 
-    it('should detect deutsch goal reached only when all tiles are done', () => {
-      for (let i = 0; i < 10; i++) {
+    it('should detect deutsch goal reached when rechtschreibung is done', () => {
+      for (let i = 0; i < 9; i++) {
         service.recordResult(true, 'deutsch-rechtschreibung');
+      }
+      expect(service.isDeutschGoalReached()).toBeFalse();
+      service.recordResult(true, 'deutsch-rechtschreibung');
+      expect(service.isDeutschGoalReached()).toBeTrue();
+    });
+
+    it('should keep sequence stats on legacy keys but exclude them from deutsch totals', () => {
+      service.recordResult(true, 'deutsch-wochentage');
+      service.recordResult(false, 'deutsch-monate');
+      expect(service.deutschCorrectCount()).toBe(0);
+      expect(service.deutschIncorrectCount()).toBe(0);
+      expect(service.sachkundeCorrectCount()).toBe(1);
+      expect(service.sachkundeIncorrectCount()).toBe(1);
+    });
+  });
+
+  describe('sachkunde stats', () => {
+    it('should aggregate sachkunde quiz types and legacy sequence keys', () => {
+      service.recordResult(true, 'sachkunde-bezirke-name');
+      service.recordResult(true, 'sachkunde-bundesland-hauptstadt');
+      service.recordResult(false, 'deutsch-alphabet');
+      expect(service.sachkundeCorrectCount()).toBe(2);
+      expect(service.sachkundeIncorrectCount()).toBe(1);
+    });
+
+    it('should detect sachkunde goal only when every tile is done', () => {
+      for (let i = 0; i < 10; i++) {
+        service.recordResult(true, 'sachkunde-bezirke-nummer');
+      }
+      for (let i = 0; i < 10; i++) {
+        service.recordResult(true, 'sachkunde-hauptstadt-bundesland');
       }
       for (let i = 0; i < 5; i++) {
         service.recordResult(true, 'deutsch-wochentage');
@@ -273,10 +304,11 @@ describe('StatsService', () => {
       for (let i = 0; i < 5; i++) {
         service.recordResult(true, 'deutsch-monate');
       }
+      expect(service.isSachkundeGoalReached()).toBeFalse();
       for (let i = 0; i < 5; i++) {
         service.recordResult(true, 'deutsch-alphabet');
       }
-      expect(service.isDeutschGoalReached()).toBeTrue();
+      expect(service.isSachkundeGoalReached()).toBeTrue();
     });
   });
 
@@ -286,7 +318,8 @@ describe('StatsService', () => {
     it('should use catalog defaults as category roll-up', () => {
       expect(service.currentGoal()).toBe(30); // 15 + 5 + 5 + 5
       expect(service.currentClockGoal()).toBe(20); // 10 + 5 + 5
-      expect(service.currentDeutschGoal()).toBe(25); // 10 + 5 + 5 + 5
+      expect(service.currentDeutschGoal()).toBe(10);
+      expect(service.currentSachkundeGoal()).toBe(35); // 10 + 10 + 5 + 5 + 5
       expect(service.currentEnglischGoal()).toBe(20);
     });
 
@@ -332,6 +365,11 @@ describe('StatsService', () => {
     it('should set deutsch daily goal via legacy API', () => {
       service.setDeutschDailyGoal(15);
       expect(service.currentDeutschGoal()).toBe(15);
+    });
+
+    it('should set sachkunde daily goal via legacy API', () => {
+      service.setSachkundeDailyGoal(20);
+      expect(service.currentSachkundeGoal()).toBe(20);
     });
 
     it('should set Englisch daily goal via legacy API', () => {
