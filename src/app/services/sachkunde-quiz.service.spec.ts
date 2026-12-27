@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AUSTRIAN_STATES, VIENNA_DISTRICTS } from '../models/sachkunde.data';
+import { AUSTRIAN_STATES, BITCOIN_QUESTIONS, VIENNA_DISTRICTS } from '../models/sachkunde.data';
 import {
   SachkundeQuizService,
   buildChoiceOptions,
@@ -139,6 +139,43 @@ describe('SachkundeQuizService', () => {
       const next = service.generateStateQuestion(undefined, previous.itemKey);
       expect(next.itemKey).not.toBe(previous.itemKey);
       expect(next.prompt).not.toBe(previous.prompt);
+      previous = next;
+    }
+  });
+
+  it('should list the grade-3 Bitcoin questions with five unique answers', () => {
+    const questions = service.getBitcoinQuestions();
+    expect(questions.length).toBe(14);
+    expect(questions.map((q) => q.id)).toEqual(BITCOIN_QUESTIONS.map((q) => q.id));
+    for (const question of questions) {
+      const answers = [question.correct, ...question.distractors];
+      expect(answers.length).toBe(5);
+      expect(new Set(answers).size).toBe(5);
+    }
+    expect(questions.some((q) => /preis|kurs|kaufen|mining/i.test(q.prompt))).toBeFalse();
+  });
+
+  it('should generate Bitcoin questions from the fixed answer set', () => {
+    for (let i = 0; i < 40; i++) {
+      const q = service.generateBitcoinQuestion();
+      const def = BITCOIN_QUESTIONS.find((entry) => entry.id === q.itemKey);
+      expect(def).toBeTruthy();
+      expect(q.prompt).toBe(def!.prompt);
+      expect(q.correctAnswer).toBe(def!.correct);
+      expect(q.statsType).toBe('sachkunde-bitcoin');
+      expect(q.options.length).toBe(5);
+      expect(new Set(q.options).size).toBe(5);
+      expect(q.options[q.correctIndex]).toBe(q.correctAnswer);
+      const allowed = [def!.correct, ...def!.distractors];
+      expect(q.options.every((option) => allowed.includes(option))).toBeTrue();
+    }
+  });
+
+  it('should not repeat the same Bitcoin question immediately', () => {
+    let previous = service.generateBitcoinQuestion();
+    for (let i = 0; i < 40; i++) {
+      const next = service.generateBitcoinQuestion(previous.itemKey);
+      expect(next.itemKey).not.toBe(previous.itemKey);
       previous = next;
     }
   });

@@ -1,15 +1,17 @@
 import { Injectable } from '@angular/core';
 import {
   AUSTRIAN_STATES,
+  BITCOIN_QUESTIONS,
   SACHKUNDE_OPTION_COUNT,
   VIENNA_DISTRICTS,
   type AustrianState,
+  type BitcoinQuestionDef,
   type ViennaDistrict,
 } from '../models/sachkunde.data';
 
 export type DistrictDirection = 'number-to-name' | 'name-to-number';
 export type StateDirection = 'state-to-capital' | 'capital-to-state';
-export type SachkundeQuizMode = 'districts' | 'states';
+export type SachkundeQuizMode = 'districts' | 'states' | 'bitcoin';
 
 export interface SachkundeQuestion {
   prompt: string;
@@ -18,6 +20,7 @@ export interface SachkundeQuestion {
   correctAnswer: string;
   itemKey: string;
   statsType: string;
+  hint?: string;
 }
 
 export function shuffleArray<T>(items: readonly T[], random: () => number = Math.random): T[] {
@@ -66,6 +69,10 @@ export class SachkundeQuizService {
 
   getStates(): readonly AustrianState[] {
     return AUSTRIAN_STATES;
+  }
+
+  getBitcoinQuestions(): readonly BitcoinQuestionDef[] {
+    return BITCOIN_QUESTIONS;
   }
 
   generateDistrictQuestion(
@@ -162,6 +169,32 @@ export class SachkundeQuizService {
       correctAnswer: entry.state,
       itemKey: entry.state,
       statsType: 'sachkunde-hauptstadt-bundesland',
+    };
+  }
+
+  generateBitcoinQuestion(
+    excludeId?: string,
+    random: () => number = Math.random
+  ): SachkundeQuestion {
+    const entry = pickExcluding(
+      BITCOIN_QUESTIONS,
+      (item) => excludeId !== undefined && item.id === excludeId,
+      random
+    );
+    const { options, correctIndex } = buildChoiceOptions(
+      entry.correct,
+      entry.distractors,
+      SACHKUNDE_OPTION_COUNT,
+      random
+    );
+    return {
+      prompt: entry.prompt,
+      options,
+      correctIndex,
+      correctAnswer: entry.correct,
+      itemKey: entry.id,
+      statsType: 'sachkunde-bitcoin',
+      ...(entry.hint ? { hint: entry.hint } : {}),
     };
   }
 }

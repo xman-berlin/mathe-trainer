@@ -194,6 +194,15 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'sachkunde/bitcoin',
+    loadComponent: () =>
+      import('./components/sachkunde-quiz-exercise/sachkunde-quiz-exercise').then(
+        (m) => m.SachkundeQuizExerciseComponent
+      ),
+    data: { mode: 'bitcoin' },
+    canActivate: [authGuard],
+  },
+  {
     path: 'sachkunde/wochentage',
     loadComponent: () =>
       import('./components/sequence-exercise/sequence-exercise').then(

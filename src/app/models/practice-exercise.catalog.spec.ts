@@ -27,6 +27,7 @@ describe('practice-exercise.catalog', () => {
     expect(defaults['deutsch-wochentage']).toBe(5);
     expect(defaults['deutsch-monate']).toBe(5);
     expect(defaults['deutsch-alphabet']).toBe(5);
+    expect(defaults['sachkunde-bitcoin']).toBe(5);
     expect(defaults['englisch-uebersetzung']).toBe(20);
   });
 
@@ -76,15 +77,16 @@ describe('practice-exercise.catalog', () => {
     const goals = catalogDefaults();
     expect(sumGoalsForCategory(goals, 'math')).toBe(30);
     expect(sumGoalsForCategory(goals, 'deutsch')).toBe(10);
-    expect(sumGoalsForCategory(goals, 'sachkunde')).toBe(35);
+    expect(sumGoalsForCategory(goals, 'sachkunde')).toBe(40);
     expect(tilesForCategory('deutsch').length).toBe(1);
-    expect(tilesForCategory('sachkunde').length).toBe(5);
+    expect(tilesForCategory('sachkunde').length).toBe(6);
     expect(tilesForCategory('sachkunde').map((t) => t.route)).toEqual([
       '/sachkunde/wiener-bezirke',
       '/sachkunde/bundeslaender',
       '/sachkunde/wochentage',
       '/sachkunde/monate',
       '/sachkunde/alphabet',
+      '/sachkunde/bitcoin',
     ]);
 
     const byType = {
@@ -108,6 +110,7 @@ describe('practice-exercise.catalog', () => {
       'deutsch-wochentage': 12,
       'deutsch-monate': 5,
       'deutsch-alphabet': 0,
+      'sachkunde-bitcoin': 0,
     };
     expect(sortTilesByDailyGoal(tiles, (id) => goals[id] ?? 0).map((t) => t.id)).toEqual([
       'deutsch-wochentage',
@@ -115,6 +118,7 @@ describe('practice-exercise.catalog', () => {
       'deutsch-monate',
       'sachkunde-bundeslaender',
       'deutsch-alphabet',
+      'sachkunde-bitcoin',
     ]);
   });
 

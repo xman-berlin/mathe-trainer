@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { AUSTRIAN_STATES, VIENNA_DISTRICTS } from '../models/sachkunde.data';
+import { AUSTRIAN_STATES, BITCOIN_QUESTIONS, VIENNA_DISTRICTS } from '../models/sachkunde.data';
 import type { SachkundeQuestion, SachkundeQuizMode } from './sachkunde-quiz.service';
 
 const STORAGE_KEYS: Record<SachkundeQuizMode, string> = {
   districts: 'schlaufuchs-pending-sachkunde-districts',
   states: 'schlaufuchs-pending-sachkunde-states',
+  bitcoin: 'schlaufuchs-pending-sachkunde-bitcoin',
 };
 
 const DISTRICT_STATS = new Set(['sachkunde-bezirke-name', 'sachkunde-bezirke-nummer']);
@@ -12,6 +13,7 @@ const STATE_STATS = new Set([
   'sachkunde-bundesland-hauptstadt',
   'sachkunde-hauptstadt-bundesland',
 ]);
+const BITCOIN_STATS = new Set(['sachkunde-bitcoin']);
 
 export interface PendingSachkundeQuiz {
   question?: SachkundeQuestion;
@@ -75,6 +77,9 @@ export class PendingSachkundeQuizService {
       const number = Number(itemKey);
       return VIENNA_DISTRICTS.some((district) => district.number === number);
     }
+    if (mode === 'bitcoin') {
+      return BITCOIN_QUESTIONS.some((entry) => entry.id === itemKey);
+    }
     return AUSTRIAN_STATES.some((entry) => entry.state === itemKey);
   }
 
@@ -98,8 +103,29 @@ export class PendingSachkundeQuizService {
     if (correctIndex < 0 || correctIndex > 4) return false;
     if (question.options[correctIndex] !== question.correctAnswer) return false;
 
-    const allowed = mode === 'districts' ? DISTRICT_STATS : STATE_STATS;
+    const allowed =
+      mode === 'districts' ? DISTRICT_STATS : mode === 'bitcoin' ? BITCOIN_STATS : STATE_STATS;
     if (typeof question.statsType !== 'string' || !allowed.has(question.statsType)) return false;
+    if (
+      question.hint !== undefined &&
+      (typeof question.hint !== 'string' || question.hint.length === 0)
+    ) {
+      return false;
+    }
+
+    if (mode === 'bitcoin') {
+      const entry = BITCOIN_QUESTIONS.find((item) => item.id === question.itemKey);
+      if (!entry) return false;
+      if (question.prompt !== entry.prompt) return false;
+      if (question.correctAnswer !== entry.correct) return false;
+      if (entry.hint) {
+        if (question.hint !== entry.hint) return false;
+      } else if (question.hint !== undefined) {
+        return false;
+      }
+      const pool = [entry.correct, ...entry.distractors];
+      return question.options.every((option) => pool.includes(option));
+    }
 
     if (mode === 'districts') {
       const district = VIENNA_DISTRICTS.find((entry) => String(entry.number) === question.itemKey);

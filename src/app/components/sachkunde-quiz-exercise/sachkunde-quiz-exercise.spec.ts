@@ -34,6 +34,15 @@ const STATE_QUESTION: SachkundeQuestion = {
   statsType: 'sachkunde-bundesland-hauptstadt',
 };
 
+const BITCOIN_QUESTION: SachkundeQuestion = {
+  prompt: 'Wie viele Bitcoins gibt es höchstens?',
+  options: ['21 Millionen', '21 Tausend', '100 Millionen', '1 Million', '50 Millionen'],
+  correctIndex: 0,
+  correctAnswer: '21 Millionen',
+  itemKey: 'max-supply',
+  statsType: 'sachkunde-bitcoin',
+};
+
 describe('SachkundeQuizExerciseComponent', () => {
   let component: SachkundeQuizExerciseComponent;
   let fixture: ComponentFixture<SachkundeQuizExerciseComponent>;
@@ -42,7 +51,7 @@ describe('SachkundeQuizExerciseComponent', () => {
   let mockStats: { recordResult: jasmine.Spy; statsByType: () => Record<string, unknown> };
   let mockExerciseState: jasmine.SpyObj<ExerciseStateService>;
 
-  function createComponent(mode?: 'districts' | 'states'): void {
+  function createComponent(mode?: 'districts' | 'states' | 'bitcoin'): void {
     fixture = TestBed.createComponent(SachkundeQuizExerciseComponent);
     component = fixture.componentInstance;
     if (mode) {
@@ -60,9 +69,11 @@ describe('SachkundeQuizExerciseComponent', () => {
     mockQuiz = jasmine.createSpyObj('SachkundeQuizService', [
       'generateDistrictQuestion',
       'generateStateQuestion',
+      'generateBitcoinQuestion',
     ]);
     mockQuiz.generateDistrictQuestion.and.returnValue(DISTRICT_QUESTION);
     mockQuiz.generateStateQuestion.and.returnValue(STATE_QUESTION);
+    mockQuiz.generateBitcoinQuestion.and.returnValue(BITCOIN_QUESTION);
     mockPending = jasmine.createSpyObj('PendingSachkundeQuizService', [
       'load',
       'saveQuestion',
@@ -154,5 +165,36 @@ describe('SachkundeQuizExerciseComponent', () => {
     mockPending.load.and.returnValue({ excludeKey: '18' });
     createComponent('districts');
     expect(mockQuiz.generateDistrictQuestion).toHaveBeenCalledWith(undefined, 18);
+  });
+
+  it('should generate Bitcoin questions and skip the previous one', () => {
+    createComponent('bitcoin');
+    expect(component.mode()).toBe('bitcoin');
+    expect(component.title()).toBe('₿ Bitcoin');
+    expect(mockQuiz.generateBitcoinQuestion).toHaveBeenCalledWith(undefined);
+    expect(mockPending.saveQuestion).toHaveBeenCalledWith('bitcoin', BITCOIN_QUESTION);
+
+    const nextBitcoin: SachkundeQuestion = {
+      prompt: 'Wie heißt die kleinste Einheit von Bitcoin?',
+      options: ['Satoshi', 'Cent', 'Euro', 'Groschen', 'Bitcoin'],
+      correctIndex: 0,
+      correctAnswer: 'Satoshi',
+      itemKey: 'smallest-unit',
+      statsType: 'sachkunde-bitcoin',
+      hint: 'Satoshi ist die kleinste Bitcoin-Einheit. Satoshi Nakamoto ist der Name des Erfinders.',
+    };
+    mockQuiz.generateBitcoinQuestion.and.returnValue(nextBitcoin);
+    component.selectAnswer(0);
+    expect(mockStats.recordResult).toHaveBeenCalledWith(true, 'sachkunde-bitcoin');
+    expect(mockPending.markAnswered).toHaveBeenCalledWith('bitcoin', 'max-supply');
+    expect(mockQuiz.generateBitcoinQuestion).toHaveBeenCalledWith('max-supply');
+    expect(component.question()?.itemKey).toBe('smallest-unit');
+  });
+
+  it('should resume the stored Bitcoin question instead of generating a new one', () => {
+    mockPending.load.and.returnValue({ question: BITCOIN_QUESTION });
+    createComponent('bitcoin');
+    expect(component.question()).toEqual(BITCOIN_QUESTION);
+    expect(mockQuiz.generateBitcoinQuestion).not.toHaveBeenCalled();
   });
 });

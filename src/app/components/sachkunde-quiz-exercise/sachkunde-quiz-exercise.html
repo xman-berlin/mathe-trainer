@@ -50,6 +50,9 @@
             @if (feedback() === 'incorrect') {
               <div class="feedback-message incorrect-msg">
                 ✗ Falsch — richtig: <strong>{{ q.correctAnswer }}</strong>
+                @if (q.hint) {
+                  <p class="feedback-hint">{{ q.hint }}</p>
+                }
               </div>
             }
           </div>

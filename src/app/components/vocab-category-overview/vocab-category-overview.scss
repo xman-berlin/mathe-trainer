@@ -225,6 +225,14 @@
   background: linear-gradient(135deg, rgba(217, 119, 6, 0.08) 0%, white 100%);
 }
 
+.bitcoin-card {
+  background: linear-gradient(135deg, rgba(247, 147, 26, 0.05) 0%, white 100%);
+}
+
+.bitcoin-card:hover {
+  background: linear-gradient(135deg, rgba(247, 147, 26, 0.1) 0%, white 100%);
+}
+
 .action-card--goal-done {
   border-color: #22c55e;
   background: linear-gradient(180deg, rgba(34, 197, 94, 0.12), white 60%);

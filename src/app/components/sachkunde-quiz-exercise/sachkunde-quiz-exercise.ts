@@ -54,13 +54,20 @@ export class SachkundeQuizExerciseComponent implements OnInit, OnDestroy {
   readonly typeIncorrectCount = signal(0);
   private statsInterval: ReturnType<typeof setInterval> | undefined;
 
-  readonly title = computed(() =>
-    this.mode() === 'districts' ? '🗺️ Wiener Gemeindebezirke' : '🇦🇹 Bundesländer'
-  );
+  readonly title = computed(() => {
+    switch (this.mode()) {
+      case 'states':
+        return '🇦🇹 Bundesländer';
+      case 'bitcoin':
+        return '₿ Bitcoin';
+      default:
+        return '🗺️ Wiener Gemeindebezirke';
+    }
+  });
 
   ngOnInit(): void {
     const mode = this.route.snapshot.data['mode'] as SachkundeQuizMode | undefined;
-    this.mode.set(mode === 'states' ? 'states' : 'districts');
+    this.mode.set(mode === 'states' || mode === 'bitcoin' ? mode : 'districts');
     this.refreshStats();
     this.statsInterval = setInterval(() => this.refreshStats(), 1000);
 
@@ -101,13 +108,7 @@ export class SachkundeQuizExerciseComponent implements OnInit, OnDestroy {
   }
 
   private nextQuestion(): void {
-    const next =
-      this.mode() === 'districts'
-        ? this.quiz.generateDistrictQuestion(
-            undefined,
-            this.lastItemKey !== undefined ? Number(this.lastItemKey) : undefined
-          )
-        : this.quiz.generateStateQuestion(undefined, this.lastItemKey);
+    const next = this.generateNextQuestion();
     this.lastItemKey = next.itemKey;
     this.question.set(next);
     this.selectedOption.set(null);
@@ -116,11 +117,26 @@ export class SachkundeQuizExerciseComponent implements OnInit, OnDestroy {
     this.pending.saveQuestion(this.mode(), next);
   }
 
+  private generateNextQuestion(): SachkundeQuestion {
+    if (this.mode() === 'bitcoin') {
+      return this.quiz.generateBitcoinQuestion(this.lastItemKey);
+    }
+    if (this.mode() === 'states') {
+      return this.quiz.generateStateQuestion(undefined, this.lastItemKey);
+    }
+    return this.quiz.generateDistrictQuestion(
+      undefined,
+      this.lastItemKey !== undefined ? Number(this.lastItemKey) : undefined
+    );
+  }
+
   private refreshStats(): void {
     const keys =
-      this.mode() === 'districts'
-        ? ['sachkunde-bezirke-name', 'sachkunde-bezirke-nummer']
-        : ['sachkunde-bundesland-hauptstadt', 'sachkunde-hauptstadt-bundesland'];
+      this.mode() === 'bitcoin'
+        ? ['sachkunde-bitcoin']
+        : this.mode() === 'districts'
+          ? ['sachkunde-bezirke-name', 'sachkunde-bezirke-nummer']
+          : ['sachkunde-bundesland-hauptstadt', 'sachkunde-hauptstadt-bundesland'];
     const byType = this.statsService.statsByType();
     let correct = 0;
     let incorrect = 0;
