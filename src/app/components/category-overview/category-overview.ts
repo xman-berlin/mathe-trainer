@@ -7,6 +7,7 @@ import { StatsService } from '../../services/stats.service';
 import { StatsBadgeComponent } from '../shared/stats-badge/stats-badge.component';
 import {
   PracticeCategory,
+  sortTilesByDailyGoal,
   tilesForCategory,
 } from '../../models/practice-exercise.catalog';
 
@@ -55,6 +56,10 @@ export class CategoryOverviewComponent {
   ];
 
   readonly goalTiles = computed(() => tilesForCategory(this.category()));
+  readonly sortedGoalTiles = computed(() => {
+    const goals = this.stats.goalsByExerciseMap();
+    return sortTilesByDailyGoal(this.goalTiles(), (id) => goals[id] ?? this.stats.goalFor(id));
+  });
 
   readonly categoryCorrectCount = computed(() => {
     const types = this.stats.statsByType();
@@ -138,33 +143,5 @@ export class CategoryOverviewComponent {
 
   cancelGoalEdit(): void {
     this.showGoalEditor.set(false);
-  }
-
-  readonly mathNumberRange = computed(() => this.stats.currentMathNumberRange());
-  showRangeEditor = signal(false);
-  editRangeInput = signal(100);
-  editRangeError = signal(false);
-  readonly editRangeValid = computed(() => {
-    const v = this.editRangeInput();
-    return Number.isInteger(v) && v >= 100;
-  });
-
-  openRangeEditor(): void {
-    this.editRangeInput.set(this.stats.currentMathNumberRange());
-    this.editRangeError.set(false);
-    this.showRangeEditor.set(true);
-  }
-
-  saveRange(): void {
-    if (!this.editRangeValid()) {
-      this.editRangeError.set(true);
-      return;
-    }
-    this.stats.setMathNumberRange(this.editRangeInput());
-    this.showRangeEditor.set(false);
-  }
-
-  cancelRangeEdit(): void {
-    this.showRangeEditor.set(false);
   }
 }

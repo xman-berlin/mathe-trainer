@@ -150,6 +150,26 @@ export function tilesForCategory(category: PracticeCategory): PracticeExerciseTi
   return PRACTICE_EXERCISE_CATALOG.filter((t) => t.category === category);
 }
 
+/**
+ * Sort tiles by current daily goal: higher counts first, skipped tiles (goal 0)
+ * last. Equal goals keep catalog order so the list stays stable.
+ */
+export function sortTilesByDailyGoal<T extends { id: string }>(
+  tiles: readonly T[],
+  goalFor: (id: string) => number
+): T[] {
+  return tiles
+    .map((tile, index) => ({ tile, index, goal: goalFor(tile.id) }))
+    .sort((a, b) => {
+      const aSkipped = a.goal <= 0;
+      const bSkipped = b.goal <= 0;
+      if (aSkipped !== bSkipped) return aSkipped ? 1 : -1;
+      if (a.goal !== b.goal) return b.goal - a.goal;
+      return a.index - b.index;
+    })
+    .map((entry) => entry.tile);
+}
+
 /** Clamp per-exercise daily goal. 0 = no target for that tile today. */
 export function clampDailyGoal(value: number): number {
   if (!Number.isFinite(value)) return 1;

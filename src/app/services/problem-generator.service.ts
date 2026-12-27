@@ -404,8 +404,8 @@ export class ProblemGeneratorService {
    * Generate a random problem of the specified types.
    * levels: per-type level map — defaults to level 2/3 if not provided.
    * allowedNumbers: legacy Set<number> filter for ×/÷ (kept for BalloonPop compatibility).
-   * maxValue: optional cap on operands (inclusive). For +/−, raised to at least the
-   *           level's Zahlenraum (so Löwe is not blocked by a stale "bis 100" setting).
+   * maxValue: optional cap on operands (inclusive). Übung omits this so the
+   *           difficulty level alone defines the Zahlenraum.
    *           Problems outside the effective cap are re-generated (up to 50 retries,
    *           then level 1 is used as fallback).
    */

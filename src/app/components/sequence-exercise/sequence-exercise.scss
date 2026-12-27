@@ -363,7 +363,7 @@
 
 @media (orientation: landscape) and (min-width: 700px) {
   .back-home-btn {
-    position: absolute;
+    position: fixed;
     top: 1rem;
     left: 1rem;
     padding: 0.5rem 1rem;

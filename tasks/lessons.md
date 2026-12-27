@@ -139,6 +139,18 @@ Do not leave “what's next?” suggestions that include cleanup that should alr
 
 **Rule**: Allow 0 as “no target today” for that exercise. Keep max 100. Category reached = all tiles with goal &gt; 0 met; all-zero category is not reached (no bonus).
 
+## 2026-12-27 — Zurück-Button: gleiche Ecke auf allen Übungs- und Übersichtsseiten
+
+**Mistake**: Übersichten setzten „← Zurück“ an den Fensterrand, Übungen in einen zentrierten Container. Im Hochformat lag der Button je nach Seite oben oder unten.
+
+**Rule**: Practice and category pages use one placement: landscape/desktop top-left of the viewport, portrait bottom-left. Game headers and admin toolbars may keep their own back control.
+
+## 2026-12-27 — Mathe-Übung: Stufe definiert den Zahlenraum
+
+**Mistake**: A separate „Zahlenraum: bis …“ setting on the Mathe overview only fed Übung, while Sachaufgaben/Zahlenreihen/Wechselgeld already followed their levels. Higher +/− and ×/÷ levels also overrode a smaller setting.
+
+**Rule**: Mathe-Übung takes the Zahlenraum from the current difficulty level. Do not add a second user Zahlenraum control. Zeitrennen is disabled and does not keep that setting alive.
+
 ## 2026-12-21 — Sachkunde quizzes: mix direction, no rounds, persist the open task
 
 **Mistake**: Bezirke and Bundesländer shipped with a direction toggle and a round-size control. The same district could appear twice in a row, and leaving the page rolled a new question.

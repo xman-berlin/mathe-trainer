@@ -34,104 +34,114 @@
     </div>
 
     <div class="action-cards">
-      <a
-        routerLink="/sachkunde/wiener-bezirke"
-        class="action-card practice-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('sachkunde-bezirke')"
-      >
-        <div class="card-icon">🗺️</div>
-        <h3>Wiener Bezirke</h3>
-        <p>Nummer und Name der 23 Gemeindebezirke</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('sachkunde-bezirke')"
-        >
-          Ziel: {{ stats.correctFor('sachkunde-bezirke') }} /
-          {{ stats.goalFor('sachkunde-bezirke') }}
-          @if (stats.isExerciseGoalReached('sachkunde-bezirke')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+      @for (tile of sortedGoalTiles(); track tile.id) {
+        @switch (tile.id) {
+          @case ('sachkunde-bezirke') {
+            <a
+              routerLink="/sachkunde/wiener-bezirke"
+              class="action-card practice-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('sachkunde-bezirke')"
+            >
+              <div class="card-icon">🗺️</div>
+              <h3>Wiener Bezirke</h3>
+              <p>Nummer und Name der 23 Gemeindebezirke</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('sachkunde-bezirke')"
+              >
+                Ziel: {{ stats.correctFor('sachkunde-bezirke') }} /
+                {{ stats.goalFor('sachkunde-bezirke') }}
+                @if (stats.isExerciseGoalReached('sachkunde-bezirke')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
           }
-        </p>
-      </a>
-
-      <a
-        routerLink="/sachkunde/bundeslaender"
-        class="action-card hangman-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('sachkunde-bundeslaender')"
-      >
-        <div class="card-icon">🇦🇹</div>
-        <h3>Bundesländer</h3>
-        <p>Bundesland und Landeshauptstadt zuordnen</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('sachkunde-bundeslaender')"
-        >
-          Ziel: {{ stats.correctFor('sachkunde-bundeslaender') }} /
-          {{ stats.goalFor('sachkunde-bundeslaender') }}
-          @if (stats.isExerciseGoalReached('sachkunde-bundeslaender')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          @case ('sachkunde-bundeslaender') {
+            <a
+              routerLink="/sachkunde/bundeslaender"
+              class="action-card hangman-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('sachkunde-bundeslaender')"
+            >
+              <div class="card-icon">🇦🇹</div>
+              <h3>Bundesländer</h3>
+              <p>Bundesland und Landeshauptstadt zuordnen</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('sachkunde-bundeslaender')"
+              >
+                Ziel: {{ stats.correctFor('sachkunde-bundeslaender') }} /
+                {{ stats.goalFor('sachkunde-bundeslaender') }}
+                @if (stats.isExerciseGoalReached('sachkunde-bundeslaender')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
           }
-        </p>
-      </a>
-
-      <a
-        routerLink="/sachkunde/wochentage"
-        class="action-card weekdays-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-wochentage')"
-      >
-        <div class="card-icon">📅</div>
-        <h3>Wochentage</h3>
-        <p>Tage der Woche und ihre Reihenfolge</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-wochentage')"
-        >
-          Ziel: {{ stats.correctFor('deutsch-wochentage') }} /
-          {{ stats.goalFor('deutsch-wochentage') }}
-          @if (stats.isExerciseGoalReached('deutsch-wochentage')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          @case ('deutsch-wochentage') {
+            <a
+              routerLink="/sachkunde/wochentage"
+              class="action-card weekdays-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-wochentage')"
+            >
+              <div class="card-icon">📅</div>
+              <h3>Wochentage</h3>
+              <p>Tage der Woche und ihre Reihenfolge</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-wochentage')"
+              >
+                Ziel: {{ stats.correctFor('deutsch-wochentage') }} /
+                {{ stats.goalFor('deutsch-wochentage') }}
+                @if (stats.isExerciseGoalReached('deutsch-wochentage')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
           }
-        </p>
-      </a>
-
-      <a
-        routerLink="/sachkunde/monate"
-        class="action-card months-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-monate')"
-      >
-        <div class="card-icon">🗓️</div>
-        <h3>Monate</h3>
-        <p>Monate des Jahres und ihre Reihenfolge</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-monate')"
-        >
-          Ziel: {{ stats.correctFor('deutsch-monate') }} / {{ stats.goalFor('deutsch-monate') }}
-          @if (stats.isExerciseGoalReached('deutsch-monate')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          @case ('deutsch-monate') {
+            <a
+              routerLink="/sachkunde/monate"
+              class="action-card months-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-monate')"
+            >
+              <div class="card-icon">🗓️</div>
+              <h3>Monate</h3>
+              <p>Monate des Jahres und ihre Reihenfolge</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-monate')"
+              >
+                Ziel: {{ stats.correctFor('deutsch-monate') }} / {{ stats.goalFor('deutsch-monate') }}
+                @if (stats.isExerciseGoalReached('deutsch-monate')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
           }
-        </p>
-      </a>
-
-      <a
-        routerLink="/sachkunde/alphabet"
-        class="action-card alphabet-card"
-        [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-alphabet')"
-      >
-        <div class="card-icon">🔤</div>
-        <h3>Alphabet</h3>
-        <p>Buchstaben und ihre Reihenfolge im Alphabet</p>
-        <p
-          class="tile-goal"
-          [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-alphabet')"
-        >
-          Ziel: {{ stats.correctFor('deutsch-alphabet') }} /
-          {{ stats.goalFor('deutsch-alphabet') }}
-          @if (stats.isExerciseGoalReached('deutsch-alphabet')) {
-            <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+          @case ('deutsch-alphabet') {
+            <a
+              routerLink="/sachkunde/alphabet"
+              class="action-card alphabet-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('deutsch-alphabet')"
+            >
+              <div class="card-icon">🔤</div>
+              <h3>Alphabet</h3>
+              <p>Buchstaben und ihre Reihenfolge im Alphabet</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('deutsch-alphabet')"
+              >
+                Ziel: {{ stats.correctFor('deutsch-alphabet') }} /
+                {{ stats.goalFor('deutsch-alphabet') }}
+                @if (stats.isExerciseGoalReached('deutsch-alphabet')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
           }
-        </p>
-      </a>
+        }
+      }
     </div>
   </section>
 </div>

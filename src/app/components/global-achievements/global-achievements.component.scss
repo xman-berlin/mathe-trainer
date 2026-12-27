@@ -236,8 +236,8 @@
 /* Back Button */
 .back-button {
   position: fixed;
-  bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
-  left: 2rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  left: 1rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -316,7 +316,7 @@
   .back-button {
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     left: 1rem;
-    padding: 0.75rem 1.25rem;
+    padding: 0.6rem 1rem;
   }
 
   .back-text {
@@ -329,7 +329,7 @@
   .back-button {
     position: fixed;
     bottom: auto;
-    top: 2rem;
-    left: 2rem;
+    top: 1rem;
+    left: 1rem;
   }
 }

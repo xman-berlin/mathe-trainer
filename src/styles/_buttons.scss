@@ -6,7 +6,7 @@
 
 .back-btn,
 .back-home-btn {
-  position: absolute;
+  position: fixed;
   top: 1rem;
   left: 1rem;
   padding: 0.5rem 1rem;
@@ -27,6 +27,26 @@
     color: var(--bright-blue);
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+}
+
+@media (orientation: portrait) {
+  .back-btn,
+  .back-home-btn {
+    top: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 50px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 540px) {
+  .back-btn,
+  .back-home-btn {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    left: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
   }
 }
 

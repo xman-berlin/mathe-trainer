@@ -48,11 +48,9 @@ describe('ExerciseComponent', () => {
           useValue: {
             lifetimeStatsByType: signal({}).asReadonly(),
             statsByType: signal({}).asReadonly(),
-            currentMathNumberRange: signal(100).asReadonly(),
             recordResult: jasmine.createSpy('recordResult'),
             getBestStreak: jasmine.createSpy('getBestStreak').and.returnValue(0),
             updateBestStreak: jasmine.createSpy('updateBestStreak'),
-            setMathNumberRange: jasmine.createSpy('setMathNumberRange'),
           },
         },
         {
@@ -157,6 +155,21 @@ describe('ExerciseComponent', () => {
 
     component.feedback.set('correct');
     expect(component.keypadDisabled()).toBeTrue();
+  });
+
+  it('should generate practice problems from difficulty levels without a Zahlenraum cap', () => {
+    const generator = TestBed.inject(ProblemGeneratorService);
+    expect(generator.generateProblem).toHaveBeenCalled();
+    const args = (generator.generateProblem as jasmine.Spy).calls.mostRecent().args;
+    expect(args.length).toBe(3);
+    expect(args[2]).toEqual(
+      jasmine.objectContaining({
+        addition: jasmine.any(Number),
+        subtraction: jasmine.any(Number),
+        multiplication: jasmine.any(Number),
+        division: jasmine.any(Number),
+      })
+    );
   });
 
   it('should persist generated practice problem', () => {

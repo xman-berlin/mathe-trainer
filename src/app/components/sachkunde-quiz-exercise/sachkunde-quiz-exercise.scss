@@ -148,17 +148,3 @@
   }
 }
 
-@media (orientation: portrait) {
-  .ex-shell .back-btn {
-    position: fixed;
-    bottom: 1rem;
-    left: 1rem;
-    top: auto;
-    border-radius: 50px;
-  }
-
-  .ex-shell .exercise-content {
-    margin-top: 1rem;
-    padding-bottom: 3.5rem;
-  }
-}

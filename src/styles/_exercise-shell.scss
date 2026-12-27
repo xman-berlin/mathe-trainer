@@ -35,7 +35,7 @@
 }
 
 .ex-shell .back-btn {
-  position: absolute;
+  position: fixed;
   top: 1rem;
   left: 1rem;
   padding: 0.5rem 1rem;
@@ -136,6 +136,28 @@
     grid-row: 2 / span 3;
     justify-self: stretch;
     min-width: 0;
+  }
+}
+
+@media (orientation: portrait) {
+  .ex-shell .back-btn {
+    top: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 50px;
+  }
+
+  .ex-shell .exercise-content {
+    margin-top: 1rem;
+    padding-bottom: 3.5rem;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 540px) {
+  .ex-shell .back-btn {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    left: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
   }
 }
 
