@@ -20,6 +20,34 @@ test.describe('Sachkunde exercises', () => {
     await expect(page.getByRole('link', { name: 'Alphabet' })).toBeVisible();
   });
 
+  test('tiles sort by daily goal and skipped tiles stay at the bottom', async ({ page }) => {
+    const tileTitles = () => page.locator('.action-card h3');
+    await expect(tileTitles()).toHaveText([
+      'Wiener Bezirke',
+      'Bundesländer',
+      'Wochentage',
+      'Monate',
+      'Alphabet',
+    ]);
+
+    await page.getByRole('button', { name: 'Ziele bearbeiten' }).click();
+    const inputs = page.locator('.goal-tile-row input');
+    await inputs.nth(0).fill('0');
+    await inputs.nth(1).fill('4');
+    await inputs.nth(2).fill('12');
+    await inputs.nth(3).fill('4');
+    await inputs.nth(4).fill('0');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+
+    await expect(tileTitles()).toHaveText([
+      'Wochentage',
+      'Bundesländer',
+      'Monate',
+      'Wiener Bezirke',
+      'Alphabet',
+    ]);
+  });
+
   test('district quiz offers five options without direction or round controls', async ({ page }) => {
     await page.getByRole('link', { name: 'Wiener Bezirke' }).click();
     await expect(page.locator('.option-btn')).toHaveCount(5);

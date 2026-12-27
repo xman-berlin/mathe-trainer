@@ -45,7 +45,7 @@ test.describe('Mathe Sachaufgaben', () => {
     await expect(page.locator('.keypad')).toBeVisible();
   });
 
-  test('should not show range selector buttons (Zahlenraum is set on Mathe overview)', async ({
+  test('should not show range selector buttons (Zahlenraum follows the difficulty level)', async ({
     page,
   }) => {
     await page.goto('/mathe/sachaufgaben');

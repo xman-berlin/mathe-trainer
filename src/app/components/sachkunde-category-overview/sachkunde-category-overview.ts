@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { tilesForCategory } from '../../models/practice-exercise.catalog';
+import { sortTilesByDailyGoal, tilesForCategory } from '../../models/practice-exercise.catalog';
 import { StatsService } from '../../services/stats.service';
 import { StatsBadgeComponent } from '../shared/stats-badge/stats-badge.component';
 
@@ -25,6 +25,10 @@ export class SachkundeCategoryOverviewComponent {
   readonly isGoalReached = computed(() => this.stats.isSachkundeGoalReached());
 
   readonly goalTiles = tilesForCategory('sachkunde');
+  readonly sortedGoalTiles = computed(() => {
+    const goals = this.stats.goalsByExerciseMap();
+    return sortTilesByDailyGoal(this.goalTiles, (id) => goals[id] ?? this.stats.goalFor(id));
+  });
 
   readonly showGoalEditor = signal(false);
   editGoalDraft = signal<Record<string, number>>({});

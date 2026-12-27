@@ -7,6 +7,7 @@ import {
   correctCountForCategory,
   mergeGoalsWithDefaults,
   sumGoalsForCategory,
+  sortTilesByDailyGoal,
   tilesForCategory,
 } from './practice-exercise.catalog';
 
@@ -97,6 +98,24 @@ describe('practice-exercise.catalog', () => {
     expect(correctCountForCategory(byType, 'math')).toBe(5);
     expect(correctCountForCategory(byType, 'deutsch')).toBe(4);
     expect(correctCountForCategory(byType, 'sachkunde')).toBe(5);
+  });
+
+  it('should sort tiles by daily goal and put skipped tiles last', () => {
+    const tiles = tilesForCategory('sachkunde');
+    const goals: Record<string, number> = {
+      'sachkunde-bezirke': 5,
+      'sachkunde-bundeslaender': 0,
+      'deutsch-wochentage': 12,
+      'deutsch-monate': 5,
+      'deutsch-alphabet': 0,
+    };
+    expect(sortTilesByDailyGoal(tiles, (id) => goals[id] ?? 0).map((t) => t.id)).toEqual([
+      'deutsch-wochentage',
+      'sachkunde-bezirke',
+      'deutsch-monate',
+      'sachkunde-bundeslaender',
+      'deutsch-alphabet',
+    ]);
   });
 
   it('should cap overflow and require all tiles for category goal', () => {

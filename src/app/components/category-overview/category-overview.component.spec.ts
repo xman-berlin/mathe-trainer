@@ -10,26 +10,42 @@ describe('CategoryOverviewComponent', () => {
   let component: CategoryOverviewComponent;
   let fixture: ComponentFixture<CategoryOverviewComponent>;
 
+  const goalsByExercise = signal<Record<string, number>>({
+    'math-uebung': 15,
+    'math-sachaufgaben': 5,
+    'math-zahlenreihen': 5,
+    'math-wechselgeld': 5,
+    'clock-uebung': 10,
+    'clock-zeiger': 5,
+    'clock-zeitspannen': 5,
+  });
+
   const mockStatsService = {
     statsByType: signal<Record<string, { correct: number; incorrect: number }>>({}).asReadonly(),
+    goalsByExerciseMap: goalsByExercise.asReadonly(),
     currentGoal: signal(20).asReadonly(),
     currentClockGoal: signal(20).asReadonly(),
-    currentMathNumberRange: signal(100).asReadonly(),
     categoryCorrectSum: jasmine.createSpy('categoryCorrectSum').and.returnValue(0),
     categoryGoalSum: jasmine.createSpy('categoryGoalSum').and.returnValue(20),
     correctFor: jasmine.createSpy('correctFor').and.returnValue(0),
     goalFor: jasmine.createSpy('goalFor').and.callFake((id: string) => {
-      if (id === 'math-uebung') return 15;
-      if (id === 'math-sachaufgaben') return 5;
-      return 5;
+      return goalsByExercise()[id] ?? 5;
     }),
     isExerciseGoalReached: jasmine.createSpy('isExerciseGoalReached').and.returnValue(false),
     isCategoryGoalReached: jasmine.createSpy('isCategoryGoalReached').and.returnValue(false),
     setGoalsForCategory: jasmine.createSpy('setGoalsForCategory'),
-    setMathNumberRange: jasmine.createSpy('setMathNumberRange'),
   };
 
   beforeEach(() => {
+    goalsByExercise.set({
+      'math-uebung': 15,
+      'math-sachaufgaben': 5,
+      'math-zahlenreihen': 5,
+      'math-wechselgeld': 5,
+      'clock-uebung': 10,
+      'clock-zeiger': 5,
+      'clock-zeitspannen': 5,
+    });
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
@@ -87,73 +103,26 @@ describe('CategoryOverviewComponent', () => {
     expect(component.categoryIsGoalReached()).toBeFalse();
   });
 
-  // ─── Zahlenraum (range editor) ──────────────────────────────
-
-  describe('range editor', () => {
-    it('showRangeEditor should default to false', () => {
-      expect(component.showRangeEditor()).toBeFalse();
+  it('should sort math tiles by current daily goal and put skipped tiles last', () => {
+    goalsByExercise.set({
+      'math-uebung': 0,
+      'math-sachaufgaben': 4,
+      'math-zahlenreihen': 9,
+      'math-wechselgeld': 0,
     });
+    fixture.detectChanges();
 
-    it('editRangeInput should default to 100', () => {
-      expect(component.editRangeInput()).toBe(100);
-    });
+    expect(component.sortedGoalTiles().map((tile) => tile.id)).toEqual([
+      'math-zahlenreihen',
+      'math-sachaufgaben',
+      'math-uebung',
+      'math-wechselgeld',
+    ]);
+  });
 
-    it('editRangeError should default to false', () => {
-      expect(component.editRangeError()).toBeFalse();
-    });
-
-    it('editRangeValid should be true for 100', () => {
-      component.editRangeInput.set(100);
-      expect(component.editRangeValid()).toBeTrue();
-    });
-
-    it('editRangeValid should be true for values above 100', () => {
-      component.editRangeInput.set(500);
-      expect(component.editRangeValid()).toBeTrue();
-    });
-
-    it('editRangeValid should be false for 99', () => {
-      component.editRangeInput.set(99);
-      expect(component.editRangeValid()).toBeFalse();
-    });
-
-    it('editRangeValid should be false for 0', () => {
-      component.editRangeInput.set(0);
-      expect(component.editRangeValid()).toBeFalse();
-    });
-
-    it('mathNumberRange should reflect stats.currentMathNumberRange', () => {
-      expect(component.mathNumberRange()).toBe(100);
-    });
-
-    it('openRangeEditor should open the editor and pre-populate input', () => {
-      component.openRangeEditor();
-      expect(component.showRangeEditor()).toBeTrue();
-      expect(component.editRangeInput()).toBe(100);
-      expect(component.editRangeError()).toBeFalse();
-    });
-
-    it('cancelRangeEdit should close the editor', () => {
-      component.openRangeEditor();
-      component.cancelRangeEdit();
-      expect(component.showRangeEditor()).toBeFalse();
-    });
-
-    it('saveRange: valid input calls setMathNumberRange and closes editor', () => {
-      component.editRangeInput.set(250);
-      component.saveRange();
-
-      expect(mockStatsService.setMathNumberRange).toHaveBeenCalledWith(250);
-      expect(component.showRangeEditor()).toBeFalse();
-    });
-
-    it('saveRange: invalid input sets editRangeError and keeps editor open', () => {
-      component.openRangeEditor();
-      component.editRangeInput.set(50); // below 100 — invalid
-      component.saveRange();
-
-      expect(component.editRangeError()).toBeTrue();
-      expect(component.showRangeEditor()).toBeTrue();
-    });
+  it('should not render a Zahlenraum control on the Mathe overview', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.range-label')).toBeNull();
+    expect(el.textContent).not.toContain('Zahlenraum');
   });
 });

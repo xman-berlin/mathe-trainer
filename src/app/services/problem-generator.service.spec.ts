@@ -487,6 +487,26 @@ describe('ProblemGeneratorService', () => {
       }
     });
 
+    it('without maxValue, the level defines the Zahlenraum', () => {
+      service.resetMixCounters();
+      for (let i = 0; i < 40; i++) {
+        const mid = service.generateProblem(['addition'], undefined, { addition: 3 });
+        expect(mid.operandA).toBeLessThanOrEqual(100);
+        expect(mid.operandB).toBeLessThanOrEqual(100);
+        expect(mid.answer).toBeLessThanOrEqual(100);
+      }
+
+      let foundThousand = false;
+      for (let i = 0; i < 20; i++) {
+        const high = service.generateProblem(['addition'], undefined, { addition: 5 });
+        if (high.operandA >= 100 || high.operandB >= 100) {
+          foundThousand = true;
+          break;
+        }
+      }
+      expect(foundThousand).toBeTrue();
+    });
+
     it('should use level for multiplication when no allowedNumbers given', () => {
       for (let i = 0; i < RUNS; i++) {
         const p = service.generateProblem(['multiplication'], undefined, { multiplication: 1 });

@@ -139,7 +139,6 @@ export class ExerciseComponent implements AfterViewInit, OnDestroy, OnInit {
 
   private isInitialized = false;
   private stats = inject(StatsService);
-  readonly mathNumberRange = computed(() => this.stats.currentMathNumberRange());
   private achievements = inject(AchievementsService);
   private timedChallengeService = inject(TimedChallengeService);
   private problemGenerator = inject(ProblemGeneratorService);
@@ -363,13 +362,13 @@ export class ExerciseComponent implements AfterViewInit, OnDestroy, OnInit {
 
     // Generate until we get a different problem (anti-repetition)
     do {
-      // Practice + time trial: always mix all Einmaleins rows (no Reihe filter in UI)
+      // Practice: level defines the Zahlenraum; mix all Einmaleins rows (no Reihe filter)
       problem = this.problemGenerator.generateProblem(types, undefined, {
           addition: this.difficultyService.getLevel('addition'),
           subtraction: this.difficultyService.getLevel('subtraction'),
           multiplication: this.difficultyService.getLevel('multiplication'),
           division: this.difficultyService.getLevel('division'),
-        }, this.mathNumberRange());
+        });
     } while (
       problem.operation === prevType &&
       problem.operandA === prevA &&

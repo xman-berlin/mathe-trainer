@@ -32,155 +32,157 @@
         @if (categoryIsGoalReached()) {
           <div class="goal-reached-badge">🎯 Ziel erreicht!</div>
         }
-        @if (category() === 'math') {
-          <div class="range-row">
-            <span class="range-label">Zahlenraum: bis {{ mathNumberRange() }}</span>
-            <button
-              class="goal-edit-btn-inline"
-              (click)="openRangeEditor()"
-              aria-label="Zahlenraum ändern"
-            >
-              ⚙️
-            </button>
-          </div>
-        }
       </div>
     </div>
 
     <div class="action-cards">
-      <a
-        [routerLink]="basePath() + '/uebung'"
-        class="action-card practice-card"
-        [class.action-card--goal-done]="
-          category() === 'math'
-            ? stats.isExerciseGoalReached('math-uebung')
-            : stats.isExerciseGoalReached('clock-uebung')
-        "
-      >
-        <div class="card-icon">📚</div>
-        <h3>Übung</h3>
-        <p>Trainiere in deinem eigenen Tempo</p>
-        @if (category() === 'math') {
-          <p
-            class="tile-goal"
-            [class.tile-goal--done]="stats.isExerciseGoalReached('math-uebung')"
-          >
-            Ziel: {{ stats.correctFor('math-uebung') }} / {{ stats.goalFor('math-uebung') }}
-            @if (stats.isExerciseGoalReached('math-uebung')) {
-              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-            }
-          </p>
-        } @else {
-          <p
-            class="tile-goal"
-            [class.tile-goal--done]="stats.isExerciseGoalReached('clock-uebung')"
-          >
-            Ziel: {{ stats.correctFor('clock-uebung') }} / {{ stats.goalFor('clock-uebung') }}
-            @if (stats.isExerciseGoalReached('clock-uebung')) {
-              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-            }
-          </p>
+      @for (tile of sortedGoalTiles(); track tile.id) {
+        @switch (tile.id) {
+          @case ('math-uebung') {
+            <a
+              [routerLink]="basePath() + '/uebung'"
+              class="action-card practice-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('math-uebung')"
+            >
+              <div class="card-icon">📚</div>
+              <h3>Übung</h3>
+              <p>Trainiere in deinem eigenen Tempo</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('math-uebung')"
+              >
+                Ziel: {{ stats.correctFor('math-uebung') }} / {{ stats.goalFor('math-uebung') }}
+                @if (stats.isExerciseGoalReached('math-uebung')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
+          @case ('clock-uebung') {
+            <a
+              [routerLink]="basePath() + '/uebung'"
+              class="action-card practice-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('clock-uebung')"
+            >
+              <div class="card-icon">📚</div>
+              <h3>Übung</h3>
+              <p>Trainiere in deinem eigenen Tempo</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('clock-uebung')"
+              >
+                Ziel: {{ stats.correctFor('clock-uebung') }} / {{ stats.goalFor('clock-uebung') }}
+                @if (stats.isExerciseGoalReached('clock-uebung')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
+          @case ('clock-zeiger') {
+            <a
+              [routerLink]="basePath() + '/zeiger-setzen'"
+              class="action-card set-clock-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('clock-zeiger')"
+            >
+              <div class="card-icon">🕰️</div>
+              <h3>Zeiger setzen</h3>
+              <p>Setze die Uhrzeiger auf die richtige Zeit</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('clock-zeiger')"
+              >
+                Ziel: {{ stats.correctFor('clock-zeiger') }} / {{ stats.goalFor('clock-zeiger') }}
+                @if (stats.isExerciseGoalReached('clock-zeiger')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
+          @case ('clock-zeitspannen') {
+            <a
+              [routerLink]="basePath() + '/zeitpunkte-zeitspannen'"
+              class="action-card time-span-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('clock-zeitspannen')"
+            >
+              <div class="card-icon">⏳</div>
+              <h3>Zeitpunkte &amp; Zeitspannen</h3>
+              <p>Zeitspannen rechnen und Verspätungen</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('clock-zeitspannen')"
+              >
+                Ziel: {{ stats.correctFor('clock-zeitspannen') }} /
+                {{ stats.goalFor('clock-zeitspannen') }}
+                @if (stats.isExerciseGoalReached('clock-zeitspannen')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
+          @case ('math-sachaufgaben') {
+            <a
+              routerLink="/mathe/sachaufgaben"
+              class="action-card word-problem-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('math-sachaufgaben')"
+            >
+              <div class="card-icon">📝</div>
+              <h3>Sachaufgaben</h3>
+              <p>Löse die Sachaufgaben.</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('math-sachaufgaben')"
+              >
+                Ziel: {{ stats.correctFor('math-sachaufgaben') }} /
+                {{ stats.goalFor('math-sachaufgaben') }}
+                @if (stats.isExerciseGoalReached('math-sachaufgaben')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
+          @case ('math-zahlenreihen') {
+            <a
+              routerLink="/mathe/zahlenreihen"
+              class="action-card sequence-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('math-zahlenreihen')"
+            >
+              <div class="card-icon">🔢</div>
+              <h3>Zahlenreihen</h3>
+              <p>Ergänze fehlende Zahlen in der Reihe</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('math-zahlenreihen')"
+              >
+                Ziel: {{ stats.correctFor('math-zahlenreihen') }} /
+                {{ stats.goalFor('math-zahlenreihen') }}
+                @if (stats.isExerciseGoalReached('math-zahlenreihen')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
+          @case ('math-wechselgeld') {
+            <a
+              routerLink="/mathe/wechselgeld"
+              class="action-card wechselgeld-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('math-wechselgeld')"
+            >
+              <div class="card-icon">🎲</div>
+              <h3>Wechselgeld</h3>
+              <p>Österreich-Monopoly: Straßenkarten kaufen — Wechselgeld rechnen</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('math-wechselgeld')"
+              >
+                Ziel: {{ stats.correctFor('math-wechselgeld') }} /
+                {{ stats.goalFor('math-wechselgeld') }}
+                @if (stats.isExerciseGoalReached('math-wechselgeld')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
         }
-      </a>
-
-      @if (category() === 'clock') {
-        <a
-          [routerLink]="basePath() + '/zeiger-setzen'"
-          class="action-card set-clock-card"
-          [class.action-card--goal-done]="stats.isExerciseGoalReached('clock-zeiger')"
-        >
-          <div class="card-icon">🕰️</div>
-          <h3>Zeiger setzen</h3>
-          <p>Setze die Uhrzeiger auf die richtige Zeit</p>
-          <p
-            class="tile-goal"
-            [class.tile-goal--done]="stats.isExerciseGoalReached('clock-zeiger')"
-          >
-            Ziel: {{ stats.correctFor('clock-zeiger') }} / {{ stats.goalFor('clock-zeiger') }}
-            @if (stats.isExerciseGoalReached('clock-zeiger')) {
-              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-            }
-          </p>
-        </a>
-        <a
-          [routerLink]="basePath() + '/zeitpunkte-zeitspannen'"
-          class="action-card time-span-card"
-          [class.action-card--goal-done]="stats.isExerciseGoalReached('clock-zeitspannen')"
-        >
-          <div class="card-icon">⏳</div>
-          <h3>Zeitpunkte &amp; Zeitspannen</h3>
-          <p>Zeitspannen rechnen und Verspätungen</p>
-          <p
-            class="tile-goal"
-            [class.tile-goal--done]="stats.isExerciseGoalReached('clock-zeitspannen')"
-          >
-            Ziel: {{ stats.correctFor('clock-zeitspannen') }} /
-            {{ stats.goalFor('clock-zeitspannen') }}
-            @if (stats.isExerciseGoalReached('clock-zeitspannen')) {
-              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-            }
-          </p>
-        </a>
-      }
-
-      @if (category() === 'math') {
-        <a
-          routerLink="/mathe/sachaufgaben"
-          class="action-card word-problem-card"
-          [class.action-card--goal-done]="stats.isExerciseGoalReached('math-sachaufgaben')"
-        >
-          <div class="card-icon">📝</div>
-          <h3>Sachaufgaben</h3>
-          <p>Löse die Sachaufgaben.</p>
-          <p
-            class="tile-goal"
-            [class.tile-goal--done]="stats.isExerciseGoalReached('math-sachaufgaben')"
-          >
-            Ziel: {{ stats.correctFor('math-sachaufgaben') }} /
-            {{ stats.goalFor('math-sachaufgaben') }}
-            @if (stats.isExerciseGoalReached('math-sachaufgaben')) {
-              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-            }
-          </p>
-        </a>
-        <a
-          routerLink="/mathe/zahlenreihen"
-          class="action-card sequence-card"
-          [class.action-card--goal-done]="stats.isExerciseGoalReached('math-zahlenreihen')"
-        >
-          <div class="card-icon">🔢</div>
-          <h3>Zahlenreihen</h3>
-          <p>Ergänze fehlende Zahlen in der Reihe</p>
-          <p
-            class="tile-goal"
-            [class.tile-goal--done]="stats.isExerciseGoalReached('math-zahlenreihen')"
-          >
-            Ziel: {{ stats.correctFor('math-zahlenreihen') }} /
-            {{ stats.goalFor('math-zahlenreihen') }}
-            @if (stats.isExerciseGoalReached('math-zahlenreihen')) {
-              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-            }
-          </p>
-        </a>
-        <a
-          routerLink="/mathe/wechselgeld"
-          class="action-card wechselgeld-card"
-          [class.action-card--goal-done]="stats.isExerciseGoalReached('math-wechselgeld')"
-        >
-          <div class="card-icon">🎲</div>
-          <h3>Wechselgeld</h3>
-          <p>Österreich-Monopoly: Straßenkarten kaufen — Wechselgeld rechnen</p>
-          <p
-            class="tile-goal"
-            [class.tile-goal--done]="stats.isExerciseGoalReached('math-wechselgeld')"
-          >
-            Ziel: {{ stats.correctFor('math-wechselgeld') }} /
-            {{ stats.goalFor('math-wechselgeld') }}
-            @if (stats.isExerciseGoalReached('math-wechselgeld')) {
-              <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
-            }
-          </p>
-        </a>
       }
     </div>
   </section>
@@ -225,38 +227,3 @@
   </div>
 }
 
-@if (showRangeEditor()) {
-  <div
-    class="modal-overlay"
-    (click)="cancelRangeEdit()"
-    (keydown.escape)="cancelRangeEdit()"
-    role="dialog"
-    aria-modal="true"
-    tabindex="-1"
-  >
-    <div
-      class="goal-editor-modal"
-      (click)="$event.stopPropagation()"
-      (keydown)="$event.stopPropagation()"
-      role="document"
-    >
-      <h3>Zahlenraum festlegen</h3>
-      <p>Bis zu welcher Zahl sollen die Aufgaben gehen? (Minimum: 100)</p>
-      <input
-        type="number"
-        min="100"
-        [ngModel]="editRangeInput()"
-        (ngModelChange)="editRangeInput.set(+$event)"
-      />
-      @if (editRangeError()) {
-        <p class="error-msg">Bitte gib eine ganze Zahl von mindestens 100 ein.</p>
-      }
-      <div class="modal-actions">
-        <button class="primary-btn" [disabled]="!editRangeValid()" (click)="saveRange()">
-          Speichern
-        </button>
-        <button class="secondary-btn" (click)="cancelRangeEdit()">Abbrechen</button>
-      </div>
-    </div>
-  </div>
-}
