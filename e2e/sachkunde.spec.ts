@@ -10,7 +10,7 @@ test.describe('Sachkunde exercises', () => {
     await expect(page).toHaveURL(/\/sachkunde$/);
   });
 
-  test('overview shows stats, daily goals and five tiles', async ({ page }) => {
+  test('overview shows stats, daily goals and six tiles', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Heutige Statistik' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ziele bearbeiten' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Wiener Bezirke' })).toBeVisible();
@@ -18,6 +18,7 @@ test.describe('Sachkunde exercises', () => {
     await expect(page.getByRole('link', { name: 'Wochentage' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Monate' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Alphabet' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Bitcoin' })).toBeVisible();
   });
 
   test('tiles sort by daily goal and skipped tiles stay at the bottom', async ({ page }) => {
@@ -28,6 +29,7 @@ test.describe('Sachkunde exercises', () => {
       'Wochentage',
       'Monate',
       'Alphabet',
+      'Bitcoin',
     ]);
 
     await page.getByRole('button', { name: 'Ziele bearbeiten' }).click();
@@ -37,10 +39,12 @@ test.describe('Sachkunde exercises', () => {
     await inputs.nth(2).fill('12');
     await inputs.nth(3).fill('4');
     await inputs.nth(4).fill('0');
+    await inputs.nth(5).fill('8');
     await page.getByRole('button', { name: 'Speichern' }).click();
 
     await expect(tileTitles()).toHaveText([
       'Wochentage',
+      'Bitcoin',
       'Bundesländer',
       'Monate',
       'Wiener Bezirke',
@@ -83,6 +87,20 @@ test.describe('Sachkunde exercises', () => {
     await page.getByRole('link', { name: '← Zurück' }).click();
     await page.getByRole('link', { name: 'Bundesländer' }).click();
     await expect(page.locator('.question-text')).toHaveText(statePrompt);
+  });
+
+  test('bitcoin quiz offers five options and keeps the open question', async ({ page }) => {
+    await page.getByRole('link', { name: 'Bitcoin' }).click();
+    await expect(page).toHaveURL(/\/sachkunde\/bitcoin$/);
+    await expect(page.locator('.option-btn')).toHaveCount(5);
+    await expect(page.locator('.question-text')).toBeVisible();
+    const prompt = await page.locator('.question-text').innerText();
+    await page.getByRole('link', { name: '← Zurück' }).click();
+    await page.getByRole('link', { name: 'Bitcoin' }).click();
+    await expect(page.locator('.question-text')).toHaveText(prompt);
+
+    await page.locator('.option-btn').first().click();
+    await expect(page.locator('.feedback-message')).toBeVisible();
   });
 
   test('legacy deutsch sequence urls redirect to sachkunde', async ({ page }) => {

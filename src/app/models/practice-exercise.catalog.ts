@@ -129,6 +129,14 @@ export const PRACTICE_EXERCISE_CATALOG: readonly PracticeExerciseTile[] = [
     statsKeys: ['deutsch-alphabet'],
   },
   {
+    id: 'sachkunde-bitcoin',
+    category: 'sachkunde',
+    title: 'Bitcoin',
+    route: '/sachkunde/bitcoin',
+    defaultDailyGoal: 5,
+    statsKeys: ['sachkunde-bitcoin'],
+  },
+  {
     id: 'englisch-uebersetzung',
     category: 'englisch',
     title: 'Übersetzung',

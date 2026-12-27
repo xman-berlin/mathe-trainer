@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { PendingSachkundeQuizService } from './pending-sachkunde-quiz.service';
+import { BITCOIN_QUESTIONS } from '../models/sachkunde.data';
 import type { SachkundeQuestion } from './sachkunde-quiz.service';
 
 const DISTRICT_QUESTION: SachkundeQuestion = {
@@ -61,5 +62,25 @@ describe('PendingSachkundeQuizService', () => {
   it('does not store a question for the wrong quiz', () => {
     service.saveQuestion('states', DISTRICT_QUESTION);
     expect(localStorage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('saves and loads an unsolved Bitcoin question', () => {
+    const def = BITCOIN_QUESTIONS[0];
+    const question: SachkundeQuestion = {
+      prompt: def.prompt,
+      options: [def.correct, ...def.distractors],
+      correctIndex: 0,
+      correctAnswer: def.correct,
+      itemKey: def.id,
+      statsType: 'sachkunde-bitcoin',
+    };
+    service.saveQuestion('bitcoin', question);
+    expect(localStorage.setItem).toHaveBeenCalledWith(
+      'schlaufuchs-pending-sachkunde-bitcoin',
+      JSON.stringify({ question })
+    );
+
+    (localStorage.getItem as jasmine.Spy).and.returnValue(JSON.stringify({ question }));
+    expect(service.load('bitcoin')).toEqual({ question });
   });
 });

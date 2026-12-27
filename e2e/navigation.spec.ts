@@ -171,7 +171,7 @@ test.describe('Navigation', () => {
 
     test('should navigate from sachkunde overview to wiener bezirke', async ({ page }) => {
       await sachkundeHomeCard(page).click();
-      await page.getByRole('link', { name: 'Wiener Bezirke' }).click();
+      await page.locator('a.action-card[href="/sachkunde/wiener-bezirke"]').click();
       await expect(page).toHaveURL(/\/sachkunde\/wiener-bezirke$/);
       await expect(page.getByRole('heading', { name: 'Wiener Gemeindebezirke' })).toBeVisible();
       await expect(page.locator('.option-btn')).toHaveCount(5);
@@ -179,7 +179,7 @@ test.describe('Navigation', () => {
 
     test('should navigate from sachkunde overview to bundeslaender', async ({ page }) => {
       await sachkundeHomeCard(page).click();
-      await page.getByRole('link', { name: 'Bundesländer' }).click();
+      await page.locator('a.action-card[href="/sachkunde/bundeslaender"]').click();
       await expect(page).toHaveURL(/\/sachkunde\/bundeslaender$/);
       await expect(page.getByRole('heading', { name: 'Bundesländer' })).toBeVisible();
       await expect(page.locator('.option-btn')).toHaveCount(5);
@@ -187,23 +187,31 @@ test.describe('Navigation', () => {
 
     test('should navigate from sachkunde overview to wochentage', async ({ page }) => {
       await sachkundeHomeCard(page).click();
-      await page.getByRole('link', { name: 'Wochentage' }).click();
+      await page.locator('a.action-card[href="/sachkunde/wochentage"]').click();
       await expect(page).toHaveURL(/\/sachkunde\/wochentage$/);
       await expect(page.getByText('📅 Wochentage')).toBeVisible();
     });
 
     test('should navigate from sachkunde overview to monate', async ({ page }) => {
       await sachkundeHomeCard(page).click();
-      await page.getByRole('link', { name: 'Monate' }).click();
+      await page.locator('a.action-card[href="/sachkunde/monate"]').click();
       await expect(page).toHaveURL(/\/sachkunde\/monate$/);
       await expect(page.getByText('🗓️ Monate')).toBeVisible();
     });
 
     test('should navigate from sachkunde overview to alphabet', async ({ page }) => {
       await sachkundeHomeCard(page).click();
-      await page.getByRole('link', { name: 'Alphabet' }).click();
+      await page.locator('a.action-card[href="/sachkunde/alphabet"]').click();
       await expect(page).toHaveURL(/\/sachkunde\/alphabet$/);
       await expect(page.getByText('🔤 Alphabet')).toBeVisible();
+    });
+
+    test('should navigate from home through sachkunde overview to bitcoin', async ({ page }) => {
+      await sachkundeHomeCard(page).click();
+      await page.locator('a.action-card[href="/sachkunde/bitcoin"]').click();
+      await expect(page).toHaveURL(/\/sachkunde\/bitcoin$/);
+      await expect(page.getByRole('heading', { name: 'Bitcoin' })).toBeVisible();
+      await expect(page.locator('.option-btn')).toHaveCount(5);
     });
   });
 

@@ -308,6 +308,10 @@ describe('StatsService', () => {
       for (let i = 0; i < 5; i++) {
         service.recordResult(true, 'deutsch-alphabet');
       }
+      expect(service.isSachkundeGoalReached()).toBeFalse();
+      for (let i = 0; i < 5; i++) {
+        service.recordResult(true, 'sachkunde-bitcoin');
+      }
       expect(service.isSachkundeGoalReached()).toBeTrue();
     });
   });
@@ -319,7 +323,7 @@ describe('StatsService', () => {
       expect(service.currentGoal()).toBe(30); // 15 + 5 + 5 + 5
       expect(service.currentClockGoal()).toBe(20); // 10 + 5 + 5
       expect(service.currentDeutschGoal()).toBe(10);
-      expect(service.currentSachkundeGoal()).toBe(35); // 10 + 10 + 5 + 5 + 5
+      expect(service.currentSachkundeGoal()).toBe(40); // 10 + 10 + 5 + 5 + 5 + 5
       expect(service.currentEnglischGoal()).toBe(20);
     });
 

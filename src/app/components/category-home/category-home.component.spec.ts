@@ -111,7 +111,7 @@ describe('CategoryHomeComponent', () => {
         if (cat === 'math') return 20;
         if (cat === 'clock') return 20;
         if (cat === 'deutsch') return 10;
-        if (cat === 'sachkunde') return 35;
+        if (cat === 'sachkunde') return 40;
         return 20;
       },
     };

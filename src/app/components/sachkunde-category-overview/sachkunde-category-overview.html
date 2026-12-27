@@ -4,7 +4,7 @@
   <div class="hero">
     <div class="hero-content">
       <h1>🌍 Sachkunde</h1>
-      <p>Bezirke, Bundesländer, Monate, Wochentage und Alphabet</p>
+      <p>Bezirke, Bundesländer, Bitcoin, Monate, Wochentage und Alphabet</p>
     </div>
   </div>
 
@@ -114,6 +114,27 @@
               >
                 Ziel: {{ stats.correctFor('deutsch-monate') }} / {{ stats.goalFor('deutsch-monate') }}
                 @if (stats.isExerciseGoalReached('deutsch-monate')) {
+                  <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
+                }
+              </p>
+            </a>
+          }
+          @case ('sachkunde-bitcoin') {
+            <a
+              routerLink="/sachkunde/bitcoin"
+              class="action-card bitcoin-card"
+              [class.action-card--goal-done]="stats.isExerciseGoalReached('sachkunde-bitcoin')"
+            >
+              <div class="card-icon">₿</div>
+              <h3>Bitcoin</h3>
+              <p>Was Bitcoin ist und wie die kleinen Einheiten heißen</p>
+              <p
+                class="tile-goal"
+                [class.tile-goal--done]="stats.isExerciseGoalReached('sachkunde-bitcoin')"
+              >
+                Ziel: {{ stats.correctFor('sachkunde-bitcoin') }} /
+                {{ stats.goalFor('sachkunde-bitcoin') }}
+                @if (stats.isExerciseGoalReached('sachkunde-bitcoin')) {
                   <span class="tile-goal-check" aria-label="Teilziel erreicht">✓</span>
                 }
               </p>
