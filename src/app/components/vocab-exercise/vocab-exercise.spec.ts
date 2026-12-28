@@ -6,6 +6,7 @@ import { DeutschService } from '../../services/vocab.service';
 import { StatsService } from '../../services/stats.service';
 import { AuthService } from '../../services/auth.service';
 import { ExerciseStateService } from '../../services/exercise-state.service';
+import { SpeechService } from '../../services/speech.service';
 import type { VocabSessionWord } from '../../models/vocab.model';
 
 function makeWord(overrides: Partial<VocabSessionWord> = {}): VocabSessionWord {
@@ -31,6 +32,7 @@ describe('DeutschRechtschreibungComponent', () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let mockStatsService: { recordResult: jasmine.Spy; statsByType: any };
   let mockExerciseState: jasmine.SpyObj<ExerciseStateService>;
+  let mockSpeech: jasmine.SpyObj<SpeechService>;
 
   function createComponent(): void {
     fixture = TestBed.createComponent(DeutschRechtschreibungComponent);
@@ -69,6 +71,8 @@ describe('DeutschRechtschreibungComponent', () => {
       }
     );
 
+    mockSpeech = jasmine.createSpyObj('SpeechService', ['speak', 'cancel', 'preload']);
+
     TestBed.configureTestingModule({
       imports: [DeutschRechtschreibungComponent],
       providers: [
@@ -77,6 +81,7 @@ describe('DeutschRechtschreibungComponent', () => {
         { provide: AuthService, useValue: mockAuthService },
         { provide: DeutschService, useValue: mockDeutschService },
         { provide: StatsService, useValue: mockStatsService },
+        { provide: SpeechService, useValue: mockSpeech },
       ],
     }).overrideComponent(DeutschRechtschreibungComponent, {
       set: {
@@ -262,13 +267,15 @@ describe('DeutschRechtschreibungComponent', () => {
 
   // ─── playWord ─────────────────────────────────────────────────────
 
-  it('should not throw when playing word', async () => {
+  it('should speak the current German word with de-DE', async () => {
     mockDeutschService.buildSession.and.returnValue(Promise.resolve([
       makeWord({ wordId: 'w1', word: 'Hund' }),
     ]));
     createComponent();
     await flushMicrotasks();
 
-    expect(() => component.playWord()).not.toThrow();
+    expect(mockSpeech.speak).toHaveBeenCalledWith('Hund', 'de-DE');
+    component.playWord();
+    expect(mockSpeech.speak).toHaveBeenCalledTimes(2);
   });
 });
