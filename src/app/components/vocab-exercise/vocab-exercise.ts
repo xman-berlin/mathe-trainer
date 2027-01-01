@@ -13,11 +13,11 @@ import { StatsService } from '../../services/stats.service';
 import { AuthService } from '../../services/auth.service';
 import { ExerciseStateService } from '../../services/exercise-state.service';
 import { PracticePlanService } from '../../services/practice-plan.service';
+import { SpeechService } from '../../services/speech.service';
 import { LetterKeypadComponent } from '../shared/letter-keypad/letter-keypad.component';
 import type { VocabSessionWord } from '../../models/vocab.model';
 
 const EXERCISE_TYPE = 'deutsch-rechtschreibung';
-const SPEECH_LANG = 'de-DE';
 
 @Component({
   selector: 'app-deutsch-rechtschreibung',
@@ -34,6 +34,7 @@ export class DeutschRechtschreibungComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   protected exerciseState = inject(ExerciseStateService);
   protected practicePlan = inject(PracticePlanService);
+  private speech = inject(SpeechService);
 
   // --- State ---
   readonly userAnswer = signal('');
@@ -72,9 +73,8 @@ export class DeutschRechtschreibungComponent implements OnInit, OnDestroy {
   // --- Progress ---
   readonly answeredCount = signal(0);
 
-  private utterance: SpeechSynthesisUtterance | null = null;
-
   async ngOnInit(): Promise<void> {
+    this.speech.preload();
     const userId = this.authService.currentUser()?.id;
 
     if (!userId) {
@@ -103,7 +103,7 @@ export class DeutschRechtschreibungComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    speechSynthesis.cancel();
+    this.speech.cancel();
     this.exerciseState.reset();
   }
 
@@ -157,13 +157,7 @@ export class DeutschRechtschreibungComponent implements OnInit, OnDestroy {
   playWord(): void {
     const word = this.currentWord();
     if (!word) return;
-
-    speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(word.word);
-    utt.lang = SPEECH_LANG;
-    utt.rate = 0.85;
-    this.utterance = utt;
-    speechSynthesis.speak(utt);
+    this.speech.speakSpellingWord(word.word);
   }
 
   // ============================================================================

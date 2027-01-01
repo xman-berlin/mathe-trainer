@@ -12,6 +12,7 @@ import { EnglischService } from '../../services/englisch.service';
 import { StatsService } from '../../services/stats.service';
 import { AuthService } from '../../services/auth.service';
 import { ExerciseStateService } from '../../services/exercise-state.service';
+import { SpeechService } from '../../services/speech.service';
 import { LetterKeypadComponent } from '../shared/letter-keypad/letter-keypad.component';
 import type { VocabSessionWord } from '../../models/vocab.model';
 
@@ -31,6 +32,7 @@ export class EnglischUebungComponent implements OnInit, OnDestroy {
   protected statsService = inject(StatsService);
   private authService = inject(AuthService);
   protected exerciseState = inject(ExerciseStateService);
+  private speech = inject(SpeechService);
 
   readonly userAnswer = signal('');
   readonly feedback = signal<'correct' | 'incorrect' | null>(null);
@@ -64,9 +66,8 @@ export class EnglischUebungComponent implements OnInit, OnDestroy {
 
   readonly answeredCount = signal(0);
 
-  private utterance: SpeechSynthesisUtterance | null = null;
-
   async ngOnInit(): Promise<void> {
+    this.speech.preload();
     const userId = this.authService.currentUser()?.id;
 
     if (!userId) {
@@ -94,7 +95,7 @@ export class EnglischUebungComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    speechSynthesis.cancel();
+    this.speech.cancel();
     this.exerciseState.reset();
   }
 
@@ -142,12 +143,7 @@ export class EnglischUebungComponent implements OnInit, OnDestroy {
     if (!word) return;
 
     const prompt = word.promptEn ?? word.word;
-    speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(prompt);
-    utt.lang = this.englischService.speechLang();
-    utt.rate = 0.85;
-    this.utterance = utt;
-    speechSynthesis.speak(utt);
+    this.speech.speak(prompt, this.englischService.speechLang());
   }
 
   submitAnswer(): void {
