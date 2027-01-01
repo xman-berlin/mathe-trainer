@@ -1,10 +1,17 @@
 import { Injectable } from '@angular/core';
 
 const DEFAULT_RATE = 0.85;
+const SPELLING_WORD_RATE = 0.72;
 const VOICES_TIMEOUT_MS = 1500;
+const SEQUENCE_GAP_MS = 280;
 
 export interface SpeakOptions {
   rate?: number;
+}
+
+interface PreparedUtterance {
+  spoken: string;
+  rate: number;
 }
 
 /** Minimal voice shape so unit tests can pass plain objects. */
@@ -43,6 +50,21 @@ export function prepareSpokenText(text: string, lang: string): string {
     spoken += '.';
   }
   return spoken;
+}
+
+/**
+ * Isolated short words such as „hebt“ are easy to miss.
+ * A German carrier phrase gives the TTS engine sentence prosody
+ * without revealing the spelling letter by letter.
+ */
+export function prepareSpellingPrompt(text: string): { carrier: string; word: string } {
+  const word = prepareSpokenText(text, 'de-DE');
+  if (!word) return { carrier: '', word: '' };
+  const bare = word.replace(/[.!?…]$/, '');
+  return {
+    carrier: `Schreibe das Wort: ${bare}.`,
+    word,
+  };
 }
 
 export function scoreVoiceForLang(voice: SpeechVoiceLike, wantedLang: string): number {
@@ -121,18 +143,34 @@ export class SpeechService {
   }
 
   speak(text: string, lang: string, options: SpeakOptions = {}): void {
-    if (typeof speechSynthesis === 'undefined') return;
-
     const spoken = prepareSpokenText(text, lang);
     if (!spoken) return;
+    this.speakPrepared([{ spoken, rate: options.rate ?? DEFAULT_RATE }], lang);
+  }
+
+  /** Dictation prompt: carrier sentence, then the isolated word more slowly. */
+  speakSpellingWord(text: string): void {
+    const prompt = prepareSpellingPrompt(text);
+    if (!prompt.word) return;
+    this.speakPrepared(
+      [
+        { spoken: prompt.carrier, rate: DEFAULT_RATE },
+        { spoken: prompt.word, rate: SPELLING_WORD_RATE },
+      ],
+      'de-DE'
+    );
+  }
+
+  private speakPrepared(parts: PreparedUtterance[], lang: string): void {
+    if (typeof speechSynthesis === 'undefined') return;
+    if (parts.length === 0) return;
 
     this.cancel();
     const generation = this.speakGeneration;
-    const rate = options.rate ?? DEFAULT_RATE;
 
     const start = (voices: SpeechSynthesisVoice[]): void => {
       if (generation !== this.speakGeneration) return;
-      this.speakNow(spoken, lang, rate, voices, generation);
+      this.speakPart(parts, 0, lang, voices, generation);
     };
 
     const current = this.readVoices();
@@ -144,13 +182,46 @@ export class SpeechService {
     void this.ensureVoices().then(start);
   }
 
-  private speakNow(
-    spoken: string,
+  private speakPart(
+    parts: PreparedUtterance[],
+    index: number,
     lang: string,
-    rate: number,
     voices: SpeechSynthesisVoice[],
     generation: number
   ): void {
+    const part = parts[index];
+    if (!part) return;
+
+    const utterance = this.createUtterance(part.spoken, lang, part.rate, voices);
+    const speakNext = (): void => {
+      if (generation !== this.speakGeneration) return;
+      if (index + 1 >= parts.length) return;
+      this.pendingTimer = setTimeout(() => {
+        this.pendingTimer = null;
+        if (generation !== this.speakGeneration) return;
+        this.speakPart(parts, index + 1, lang, voices, generation);
+      }, SEQUENCE_GAP_MS);
+    };
+    utterance.onend = speakNext;
+    utterance.onerror = speakNext;
+
+    // Chromium can drop an utterance that is queued in the same turn as cancel().
+    this.pendingTimer = setTimeout(() => {
+      this.pendingTimer = null;
+      if (generation !== this.speakGeneration) return;
+      if (speechSynthesis.paused) {
+        speechSynthesis.resume();
+      }
+      speechSynthesis.speak(utterance);
+    }, 0);
+  }
+
+  private createUtterance(
+    spoken: string,
+    lang: string,
+    rate: number,
+    voices: SpeechSynthesisVoice[]
+  ): SpeechSynthesisUtterance {
     const utterance = new SpeechSynthesisUtterance(spoken);
     utterance.lang = lang;
     utterance.rate = rate;
@@ -169,15 +240,7 @@ export class SpeechService {
       }
     }
 
-    // Chromium can drop an utterance that is queued in the same turn as cancel().
-    this.pendingTimer = setTimeout(() => {
-      this.pendingTimer = null;
-      if (generation !== this.speakGeneration) return;
-      if (speechSynthesis.paused) {
-        speechSynthesis.resume();
-      }
-      speechSynthesis.speak(utterance);
-    }, 0);
+    return utterance;
   }
 
   private readVoices(): SpeechSynthesisVoice[] {

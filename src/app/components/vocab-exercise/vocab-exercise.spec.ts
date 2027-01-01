@@ -71,7 +71,12 @@ describe('DeutschRechtschreibungComponent', () => {
       }
     );
 
-    mockSpeech = jasmine.createSpyObj('SpeechService', ['speak', 'cancel', 'preload']);
+    mockSpeech = jasmine.createSpyObj('SpeechService', [
+      'speak',
+      'speakSpellingWord',
+      'cancel',
+      'preload',
+    ]);
 
     TestBed.configureTestingModule({
       imports: [DeutschRechtschreibungComponent],
@@ -274,8 +279,8 @@ describe('DeutschRechtschreibungComponent', () => {
     createComponent();
     await flushMicrotasks();
 
-    expect(mockSpeech.speak).toHaveBeenCalledWith('Hund', 'de-DE');
+    expect(mockSpeech.speakSpellingWord).toHaveBeenCalledWith('Hund');
     component.playWord();
-    expect(mockSpeech.speak).toHaveBeenCalledTimes(2);
+    expect(mockSpeech.speakSpellingWord).toHaveBeenCalledTimes(2);
   });
 });
