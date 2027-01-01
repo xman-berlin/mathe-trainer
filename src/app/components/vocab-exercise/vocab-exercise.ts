@@ -18,7 +18,6 @@ import { LetterKeypadComponent } from '../shared/letter-keypad/letter-keypad.com
 import type { VocabSessionWord } from '../../models/vocab.model';
 
 const EXERCISE_TYPE = 'deutsch-rechtschreibung';
-const SPEECH_LANG = 'de-DE';
 
 @Component({
   selector: 'app-deutsch-rechtschreibung',
@@ -158,7 +157,7 @@ export class DeutschRechtschreibungComponent implements OnInit, OnDestroy {
   playWord(): void {
     const word = this.currentWord();
     if (!word) return;
-    this.speech.speak(word.word, SPEECH_LANG);
+    this.speech.speakSpellingWord(word.word);
   }
 
   // ============================================================================

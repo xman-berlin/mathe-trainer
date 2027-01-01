@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   SpeechService,
   pickBestVoice,
+  prepareSpellingPrompt,
   prepareSpokenText,
   scoreVoiceForLang,
   type SpeechVoiceLike,
@@ -19,6 +20,17 @@ describe('speech helpers', () => {
 
   it('does not rewrite English prompts beyond trimming and a period', () => {
     expect(prepareSpokenText('DOG', 'en-GB')).toBe('DOG.');
+  });
+
+  it('embeds short German spelling words in a carrier sentence', () => {
+    expect(prepareSpellingPrompt('hebt')).toEqual({
+      carrier: 'Schreibe das Wort: hebt.',
+      word: 'hebt.',
+    });
+    expect(prepareSpellingPrompt('HUND')).toEqual({
+      carrier: 'Schreibe das Wort: Hund.',
+      word: 'Hund.',
+    });
   });
 
   it('scores a matching German voice above an English default voice', () => {
@@ -119,5 +131,19 @@ describe('SpeechService', () => {
     service.cancel();
     await new Promise((resolve) => setTimeout(resolve, 40));
     expect(spoken.length).toBe(0);
+  });
+
+  it('speaks a spelling word in a carrier sentence and repeats it more slowly', async () => {
+    service.speakSpellingWord('hebt');
+    const first = await waitForSpeech();
+    expect(first.text).toBe('Schreibe das Wort: hebt.');
+    expect(first.rate).toBeCloseTo(0.85, 5);
+
+    first.onend?.({ utterance: first } as SpeechSynthesisEvent);
+    await new Promise((resolve) => setTimeout(resolve, 320));
+
+    expect(spoken.length).toBe(2);
+    expect(spoken[1].text).toBe('hebt.');
+    expect(spoken[1].rate).toBeCloseTo(0.72, 5);
   });
 });
